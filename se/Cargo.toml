@@ -1,0 +1,33 @@
+[package]
+name = "se"
+description = "SE: a private metasearch engine with ad, tracker and malware blocking, usable on its own or inside Cascade"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "BSD-3-Clause"
+
+[lib]
+name = "se"
+path = "src/lib.rs"
+
+[[bin]]
+name = "se"
+path = "src/main.rs"
+
+[dependencies]
+se-answers = { path = "crates/se-answers" }
+se-cache = { path = "crates/se-cache" }
+se-lens = { path = "crates/se-lens" }
+se-maps = { path = "crates/se-maps" }
+anyhow.workspace = true
+chrono.workspace = true
+clap = { workspace = true, features = ["env"] }
+futures-util.workspace = true
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+url.workspace = true
+extras.workspace = true
+netwrd.workspace = true

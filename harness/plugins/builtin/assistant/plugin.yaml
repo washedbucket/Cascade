@@ -1,0 +1,33 @@
+name: assistant
+version: 1
+description: Cascade's everyday prompt commands for planning, cleanup, docs and recaps
+prompts:
+  - name: init
+    description: Write or refresh CASCADE.md, the project notes Cascade reads in every chat here
+    template: |
+      Create or update CASCADE.md at the workspace root. It is read at the start of every conversation in this workspace, so keep it short and useful to a newcomer who has to make a change today.
+      Look at the build files, the directory layout, the test setup and a few representative source files before writing. Cover: what the project is in two lines; how to build, run, test and lint (exact commands); the directory map with one line per important folder; conventions a reviewer would enforce; traps that are easy to fall into. Skip anything obvious from file names.
+      If CASCADE.md already exists, keep what is still true, fix what is stale and say what changed. Stay under 120 lines.
+      Extra focus from the user: {args}
+  - name: plan
+    description: Think a task through and propose steps without changing anything
+    argument: task
+    template: |
+      Plan this task without editing files, running commands that change state or making network requests beyond reading: {args}
+      Read what you need first. Then give: the goal in one line, the approach you recommend and why, the ordered steps with the files each touches, the risks and how you would check the result. If a decision belongs to the user, ask it at the end instead of guessing.
+  - name: simplify
+    description: Look over recent code for duplication, dead paths and needless complexity, then tidy it
+    argument: files or area
+    template: |
+      Review the code the user points at (or the files changed most recently if nothing is named) for things a careful reviewer would simplify: duplicated logic, helpers that already exist elsewhere, dead branches, needless indirection, unclear names, work done twice.
+      Fix what is clearly better and behaviour-preserving, keep the surrounding style, and list anything you left alone with the reason. Area: {args}
+  - name: docs
+    description: Write or update documentation for a module, command or API
+    argument: target
+    template: |
+      Write or update documentation for: {args}
+      Read the code first and document what it actually does, not what names suggest. Lead with what it is for, then usage with a real example, then options and failure cases. Match the existing documentation style and location; do not add comments inside source files unless the project already does.
+  - name: recap
+    description: Summarize this conversation so far as decisions, done and next
+    template: |
+      Recap this conversation for someone joining now. Sections: Goal, Decided, Done, Next, Open questions. One line per item, exact names and numbers. Nothing else. Extra focus: {args}

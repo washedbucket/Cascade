@@ -1,0 +1,35 @@
+[package]
+name = "cascade-native"
+description = "The Cascade app drawn natively with Nrl, without a web view"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "BSD-3-Clause"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[features]
+default = ["harness"]
+harness = ["dep:cascade-cli", "dep:tokio", "dep:git-lib", "dep:netwrd", "dep:extras-mcp", "dep:scade-app", "dep:anyhow", "dep:serde_json", "dep:cascade-notes", "dep:office"]
+
+[[bin]]
+name = "cascade-native"
+path = "src/main.rs"
+required-features = ["harness"]
+
+[dependencies]
+cascade-cli = { path = "../../harness", optional = true }
+nrl = { path = "../../../Nrl" }
+rustclad-ui = { path = "../../../Rustclad/crates/rustclad-ui" }
+tokio = { workspace = true, optional = true }
+chrono = { workspace = true }
+anyhow = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+git-lib = { workspace = true, optional = true }
+netwrd = { workspace = true, optional = true }
+extras-mcp = { path = "../../../Libs/crates/extras-mcp", optional = true }
+cascade-notes = { workspace = true, optional = true }
+office = { package = "cascade-studio-office", path = "../../../Studio/crates/office", optional = true }
+scade-app = { path = "../../../Scade/app", default-features = false, optional = true }

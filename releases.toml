@@ -1,0 +1,81 @@
+# The version of every product in this repository. `release.yml` builds and publishes a release when a `v*` tag is pushed.
+
+cascade = "0.1.0"
+# se = "0.1.0"
+# ```
+#
+# Releases are published on the release repository, `washedbucket/Cascade` (set the repository variable
+# `RELEASE_REPOSITORY` to name another). The workflows run in the development repository, so they need the
+# `RELEASE_TOKEN` secret there: a token that may write the release repository's contents. Without it the `Release`
+# workflow publishes nothing.
+#
+# Every commit to `main` or `Cascade-Build` runs the `Release` workflow (`release.yml`). A product whose tag, `<product>-v<version>`, has no
+# release yet is released as that version; every other product gets a pre-release build of the commit,
+# `<product>-v<version>-build.<run>`. So raising a version in `releases.toml` and merging it makes a release, and the
+# tag is created by the release itself. A single product can also be released by pushing its tag, or by starting its
+# workflow by hand from the Actions tab with the tag as input.
+#
+# | Tag | Workflow | What is released |
+# | --- | --- | --- |
+# | `cascade-v<version>` | `release-cascade.yml` | The Cascade desktop app for Windows (installer and portable), macOS (.dmg) and Linux (.AppImage, .deb); the `cascade` command-line tool for each system; the profile kit |
+# | `studio-v<version>` | `release-studio.yml` | Cascade Studio with AI for Windows (.exe, .msi), macOS (.dmg) and Linux (.AppImage, .deb, .rpm) |
+# | `studio-noai-v<version>` | `release-studio.yml` | Cascade Studio Lite (no AI), for the same systems |
+# | `studio-apps-v<version>` | `release-studio.yml` | Each Studio app on its own, with AI: Cascade Photo, Vector, Develop, Video, Motion, Audio, 3D, Design, Layout, Library, Docs, Sheets, Slides, PDF and Notes, for the same systems |
+# | `studio-apps-noai-v<version>` | `release-studio.yml` | Each Studio app on its own, without AI: Cascade Photo Lite, Video Lite and the rest, for the same systems |
+# | `se-v<version>` | `release-se.yml` | The SE Docker image on `ghcr.io/<owner>/se` (the version and `latest`), the `se` server for each system, and `compose.yaml` |
+# | `browser-v<version>` | `release-browser.yml` | `cascade-browser-proxy` for each system |
+# | `media-framework-v<version>` | `release-media-framework.yml` | The media framework's command-line tool for each system and a source archive |
+# | `libraries-v<version>` | `release-libraries.yml` | The libraries as `.crate` packages and source archives: `rust-media-framework` (with its vendored decoders), `cascade-reach`, `cascade-adapter`, `se`, `cascade-browser` and `extras` |
+#
+# Every release attaches a `SHA256SUMS.txt`. `ci.yml` checks every pull request and every commit
+# to `main` or `Cascade-Build`: the whole workspace, both Studio builds and the desktop app build, the tests, the command-line program on
+# Windows, macOS and Arm Linux, and the browser build. `rust.yml` publishes the browser build to GitHub Pages from
+# `main` once the repository is public.
+#
+# Part branches and the clean copy:
+#
+# After CI passes on the build branch (`Cascade-Build`, or the repository variable `BUILD_BRANCH`), `branches.yml`
+# publishes each part's folder as the root of its own branch (`Cascade-Engine`, `Metasearch-Engine-(SE)`, `Git-engine`,
+# ...), as a single commit with no history; the branch is replaced each time.
+#
+# Using a library from another project:
+#
+# Every library is a normal Cargo package. From another project, depend on it through Git:
+#
+# ```toml
+# [dependencies]
+# cascade-reach = { git = "https://github.com/washedbucket/Cascade", package = "cascade-reach" }
+# se = { git = "https://github.com/washedbucket/Cascade", package = "se" }
+# rust-media-framework = { git = "https://github.com/washedbucket/Cascade", package = "rust-media-framework" }
+# ```
+#
+# or unpack a `.crate` file or source archive from a `libraries-v*` release and use it as a path dependency.
+#
+# Pulling the SE image:
+#
+# Pull or run it from the GitHub Container Registry:
+#
+# ```sh
+# echo "$TOKEN" | docker login ghcr.io -u <your GitHub name> --password-stdin
+# docker run -d -p 127.0.0.1:8080:8080 -v se-data:/data ghcr.io/washedbucket/se:latest
+# ```
+#
+#
+# - Actions minutes: a private repository pays for them, and macOS minutes count ten times. The single Studio apps build
+#   one after another in one job per system to keep that down; a full release of everything still takes several
+#   hours of runner time.
+# - The installers are not code-signed. Signing needs certificates in the repository's secrets (`TAURI_SIGNING_*` for
+#   updates, a Windows code-signing certificate, an Apple Developer ID); the workflows can take them once they exist.
+# - The desktop app's updater has no public key or endpoint set, so it does not check for updates yet.
+# - The SE image is built for x86-64.
+
+cascade = "0.1.0"
+studio = "0.1.0"
+studio-noai = "0.1.0"
+studio-apps = "0.1.0"
+studio-apps-noai = "0.1.0"
+se = "0.1.0"
+browser = "0.1.0"
+media-framework = "0.1.0"
+git = "0.1.0"
+libraries = "0.1.0"

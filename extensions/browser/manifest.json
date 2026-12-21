@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Cascade",
+  "description": "Cascade in your browser: type cascade in the address bar, or ask about the page with the models on this computer.",
+  "version": "0.2.0",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "permissions": ["nativeMessaging", "activeTab", "scripting", "storage", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["*://cascade/*"],
+  "declarative_net_request": { "rule_resources": [{ "id": "link", "enabled": true, "path": "rules.json" }] },
+  "web_accessible_resources": [{ "resources": ["app/index.html"], "matches": ["*://cascade/*"] }],
+  "omnibox": { "keyword": "cascade" },
+  "background": { "service_worker": "background.js", "scripts": ["background.js"] },
+  "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" },
+  "action": { "default_title": "Ask Cascade", "default_popup": "popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
+  "browser_specific_settings": { "gecko": { "id": "cascade@washedbucket", "strict_min_version": "140.0", "data_collection_permissions": { "required": ["none"] } } }
+}

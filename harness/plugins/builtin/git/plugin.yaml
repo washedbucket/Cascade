@@ -1,0 +1,26 @@
+name: git
+version: 1
+description: Repository inspection and version-control helpers
+tools:
+  - git.diff
+  - git.status
+permissions:
+  - workspace.read
+commands:
+  - git
+prompts:
+  - name: security-review
+    description: Check the current changes for security problems
+    argument: focus
+    template: |
+      Do a security review of the uncommitted changes (or the latest commit if the tree is clean).
+      Check input validation and injection (shell, SQL, path, HTML), authentication and authorization gaps, secrets in code or logs, unsafe deserialization, SSRF and unexpected network access, file permission and path traversal issues, and dependency changes. Report only issues you can tie to a line with a concrete attack or failure; rate each as high, medium or low and give the fix. Say plainly if nothing real was found.
+      Extra focus: {args}
+  - name: commit
+    description: Draft a commit message for the staged changes
+    template: |
+      Read the staged diff (and the unstaged one if nothing is staged) and write a commit message: a subject under 72 characters in the imperative mood that says why the change exists, a blank line, then a short body only if the why is not obvious. Match the style of recent commits in git log. Do not commit; just show the message. Notes: {args}
+  - name: pr
+    description: Draft a pull request title and description for this branch
+    template: |
+      Compare this branch with its base and draft a pull request: a title under 70 characters, a summary of what changed and why in a few bullets, how it was tested, and anything reviewers should look at closely. Do not open the pull request. Notes: {args}

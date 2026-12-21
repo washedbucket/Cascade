@@ -1,0 +1,75 @@
+[package]
+name = "cascade-cli"
+version = "1.7.0"
+edition = "2024"
+rust-version = "1.90"
+repository.workspace = true
+license = "BSD-3-Clause"
+description = "The Cascade harness: the assistant, its tools, sessions, connectors, training and the cascade terminal app"
+
+[lib]
+name = "cascade_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cascade"
+path = "../cli/main.rs"
+required-features = ["tui"]
+
+[dependencies]
+inference-ops = { path = "../../Cascade-Engine/crates/inference-ops" }
+inference-audio = { path = "../../Cascade-Engine/crates/inference-audio" }
+inference-diffusion = { path = "../../Cascade-Engine/crates/inference-diffusion" }
+cascade-train = { path = "crates/cascade-train" }
+rustclad-cli = { path = "../../Rustclad/crates/rustclad-cli", optional = true }
+scade-graph = { path = "../../Scade/crates/scade-graph", default-features = false }
+anyhow.workspace = true
+chrono = { workspace = true }
+clap = { package = "argwise", path = "../../Libs/crates/argwise", features = ["derive"] }
+crossterm = { package = "termwire", path = "../../Libs/crates/termwire", optional = true }
+futures-util = { package = "awsync-futures", path = "../../Libs/crates/awsync-futures", default-features = false, features = ["std"] }
+ratatui = { package = "termcanvas", path = "../../Libs/crates/termcanvas", optional = true, default-features = false, features = ["crossterm", "layout-cache"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+regex = { package = "rexa", path = "../../Libs/crates/rexa" }
+tokio = { workspace = true }
+url = { package = "waylink", path = "../../Libs/crates/waylink" }
+sysinfo = { package = "sysprobe", path = "../../Libs/crates/sysprobe" }
+memmap2 = { package = "mapview", path = "../../Libs/crates/mapview", version = "0.1.0" }
+rayon.workspace = true
+image = { package = "rasterkit", path = "../../Libs/crates/rasterkit", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff", "ico"] }
+rust-media-framework.workspace = true
+extras.workspace = true
+netwrd.workspace = true
+whiteboard = { package = "cascade-studio-whiteboard", path = "../../Studio/crates/whiteboard" }
+git-lib.workspace = true
+minis.workspace = true
+cascade-adapter.workspace = true
+inference-engine = { workspace = true, features = ["native"] }
+se.workspace = true
+cascade-browser.workspace = true
+sysview = { path = "../../LwLaF/sysview" }
+cascade-notes.workspace = true
+notify = { package = "fswatchr", path = "../../Libs/crates/fswatchr", default-features = false, features = ["macos_fsevent"] }
+lopdf = { package = "pagepdf", path = "../../Libs/crates/pagepdf", default-features = false }
+
+[target.'cfg(unix)'.dependencies]
+libc = { package = "cbind", path = "../../Libs/crates/cbind" }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { package = "winraw", path = "../../Libs/crates/winraw", features = ["Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock", "Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Isolation", "Win32_Storage_FileSystem", "Win32_System_JobObjects", "Win32_System_Pipes", "Win32_System_SystemServices", "Win32_System_Threading", "Win32_System_IO", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_Storage_Xps", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_System_Power"] }
+
+[features]
+default = ["tui", "syntax", "gpu"]
+syntax = ["scade-graph/syntax"]
+tui = ["dep:crossterm", "dep:ratatui", "dep:rustclad-cli"]
+cuda = ["inference-engine/cuda", "cascade-train/cuda", "inference-ops/cuda", "inference-audio/cuda", "inference-diffusion/cuda"]
+rocm = ["inference-engine/rocm", "cascade-train/rocm", "inference-ops/rocm", "inference-audio/rocm", "inference-diffusion/rocm"]
+gpu = ["inference-engine/gpu"]
+
+[build-dependencies]
+
+[dev-dependencies]
+assert_cmd = { package = "cmdcheck", path = "../../Libs/crates/cmdcheck" }
+wat = { package = "watasm", path = "../../Libs/crates/watasm" }
+zip = { package = "packzip", path = "../../Libs/crates/packzip", default-features = false, features = ["deflate-flate2"] }

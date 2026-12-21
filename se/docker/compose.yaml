@@ -1,0 +1,19 @@
+services:
+  se:
+    build:
+      context: ../..
+      dockerfile: se/Dockerfile
+    image: se:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - se-data:/data
+    environment:
+      SE_TOKEN: "change-me"
+      SE_SECURE_COOKIES: "false"
+      SE_REQUESTS_PER_MINUTE: "60"
+      SE_UPDATE_HOURS: "24"
+
+volumes:
+  se-data:

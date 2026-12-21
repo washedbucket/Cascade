@@ -1,0 +1,55 @@
+[package]
+name = "cascade-desktop"
+description = "The Cascade desktop app: chat, agents, models, training, search and the browser in one window"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "BSD-3-Clause"
+
+[lib]
+name = "cascade_desktop"
+path = "src/lib.rs"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "cascade-desktop"
+path = "src/main.rs"
+
+[dependencies]
+extras.workspace = true
+anyhow.workspace = true
+serde = { workspace = true }
+serde_json = { workspace = true }
+tauri = { path = "../../../LwLaF/lwlaf/compat/tauri", features = ["devtools", "macos-proxy", "tray-icon", "unstable"] }
+tauri-plugin-dialog = { path = "../../../LwLaF/lwlaf/compat/plugins/tauri-plugin-dialog" }
+tauri-plugin-deep-link = { path = "../../../LwLaF/lwlaf/compat/plugins/tauri-plugin-deep-link" }
+cascade-cli = { workspace = true, features = ["syntax"] }
+cascade-native = { path = "../native" }
+lwlaf = { path = "../../../LwLaF/lwlaf" }
+rust-media-framework.workspace = true
+url = { package = "waylink", path = "../../../Libs/crates/waylink" }
+chrono = { workspace = true }
+tokio = { workspace = true }
+futures-util = { package = "awsync-futures", path = "../../../Libs/crates/awsync-futures", default-features = false, features = ["std"] }
+portable-pty = { package = "ptyport", path = "../../../Libs/crates/ptyport" }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+git-app = { path = "../../../Git/app" }
+minis-app = { path = "../../../Minis/app" }
+scade-app = { path = "../../../Scade/app" }
+cascade-ide = { path = "../../../Ide/editor" }
+cascade-studio-app = { path = "../../../Studio/app/src-tauri" }
+tauri-plugin-updater = { path = "../../../LwLaF/lwlaf/compat/plugins/tauri-plugin-updater" }
+tauri-plugin-single-instance = { path = "../../../LwLaF/lwlaf/compat/plugins/tauri-plugin-single-instance", features = ["deep-link"] }
+
+[features]
+default = ["gpu"]
+gpu = ["cascade-cli/gpu"]
+cuda = ["cascade-cli/cuda"]
+
+[build-dependencies]
+tauri-build = { path = "../../../LwLaF/lwlaf/compat/tauri-build" }
+
+[dev-dependencies]
+extras.workspace = true

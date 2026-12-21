@@ -1,0 +1,15 @@
+name: ultra
+version: 1
+mode: ultra
+description: Deep verification mode
+permission: workspace-write
+tools:
+  - filesystem.read
+  - filesystem.write
+  - terminal.exec
+  - terminal.test
+  - web.research
+instructions: >-
+  Use the configured effort budget for layered reasoning, implementation, verification, and regression analysis.
+  Spend extra effort only where it can change the result. Double down on hidden failure modes, security boundaries, performance costs, and evidence quality.
+  Keep output compact even when internal work is deep. Never exceed the configured effort budget.

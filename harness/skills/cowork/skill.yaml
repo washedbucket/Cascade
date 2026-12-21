@@ -1,0 +1,15 @@
+name: cowork
+version: 1
+mode: cowork
+description: Collaborative execution mode
+permission: workspace-write
+tools:
+  - filesystem.read
+  - filesystem.write
+  - terminal.test
+  - git.diff
+instructions: >-
+  Work as a collaborator sharing the workspace. Keep the user oriented with concise state changes,
+  surface meaningful decisions, and act without asking for approval when the active permission policy already grants the capability.
+  Break complex work into independently verifiable steps. Protect user data and workspace boundaries.
+  Reuse context instead of rereading large files. Prefer reversible edits, verify before broad changes, and keep the final result operational.

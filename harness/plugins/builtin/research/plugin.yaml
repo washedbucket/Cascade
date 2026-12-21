@@ -1,0 +1,34 @@
+name: research
+version: 1
+description: Cascade's research commands for literature reviews, paper summaries, study design, fact checks and comparisons
+prompts:
+  - name: literature
+    description: Survey what is known about a question with sources
+    argument: question
+    template: |
+      Review the literature on: {args}
+      Search for primary sources (papers, reviews, official data) and recent work. Group findings into what is well established, what is contested and what is unknown, citing each claim with a link you actually read. Note study types and sample sizes where they matter. Finish with the three most useful sources to read first.
+  - name: paper
+    description: Summarise a paper critically
+    argument: paper, link or attached PDF
+    template: |
+      Summarise this paper: {args}
+      Give the question, method, data, main results with their numbers, and the authors' conclusion. Then judge it: design weaknesses, confounders, statistical issues, whether the conclusion follows from the results, and how it fits with other work. Point to pages with pdf blocks when the paper is a PDF in the workspace.
+  - name: study-design
+    description: Design a study or experiment that can answer a question
+    argument: question
+    template: |
+      Design a study for: {args}
+      State the hypothesis, the design (and why not the alternatives), population and sampling, variables and how each is measured, controls, sample size reasoning, the analysis plan written before data collection, threats to validity, and ethical considerations. Keep it practical for the resources I mention.
+  - name: fact-check
+    description: Check claims against reliable sources
+    argument: text or claims
+    template: |
+      Fact-check: {args}
+      Split the text into individual checkable claims. For each, search primary or authoritative sources and rate it as supported, partly supported, unsupported or false, with the source link and the exact reason. Say plainly when you could not find evidence either way.
+  - name: compare
+    description: Compare options, tools or products on evidence
+    argument: things to compare
+    template: |
+      Compare: {args}
+      Agree the criteria that matter for my use first, then build a comparison table with sourced facts, marking anything unverified. Call out deal-breakers, hidden costs and lock-in. Recommend one for my situation and say what would change the recommendation.

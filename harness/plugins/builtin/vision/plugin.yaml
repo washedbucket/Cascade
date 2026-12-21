@@ -1,0 +1,14 @@
+name: vision
+version: 1
+description: Image inspection and visual verification
+tools:
+  - vision.inspect
+permissions:
+  - workspace.read
+commands:
+  - vision
+prompts:
+  - name: describe
+    description: Describe an attached image in detail, including any text in it
+    template: |
+      Describe the attached image for someone who cannot see it: what it shows, the layout, any text transcribed exactly, and anything unusual. Then answer this about it, if given: {args}

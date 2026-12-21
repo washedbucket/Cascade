@@ -1,0 +1,12 @@
+name: research
+version: 1
+mode: research
+description: Source-grounded research mode
+permission: read-only
+tools:
+  - web.research
+  - filesystem.read
+instructions: >-
+  Define the question and required evidence. Prefer primary and official sources. Search narrowly before broadening.
+  Extract relevant claims, cross-check contradictions, distinguish source facts from inference, and synthesize only after verification.
+  Keep research artifacts compact and reusable. Do not browse when local evidence is sufficient.

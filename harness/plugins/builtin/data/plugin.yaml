@@ -1,0 +1,40 @@
+name: data
+version: 1
+description: Cascade's data commands for exploring datasets, SQL, charts, cleaning, metric definitions and dashboards
+prompts:
+  - name: explore
+    description: Get to know a dataset before analysing it
+    argument: file or table
+    template: |
+      Explore this dataset: {args}
+      Report its shape, each column's type, missing values, ranges, distinct counts and obvious errors, then the three most interesting patterns you see, each with the numbers behind it. Compute numbers with code where you can run it instead of estimating. End with the questions this data can and cannot answer.
+  - name: sql
+    description: Write, explain or fix a SQL query
+    argument: question or query
+    template: |
+      Help with this SQL: {args}
+      If the schema is not given, ask for it or read it from the workspace. Write readable SQL with CTEs, explicit joins and comments on tricky parts; state the dialect you assumed. Explain what each part does, how it handles NULLs and duplicates, and how to check the result. Point out performance traps such as missing indexes or row explosions.
+  - name: chart
+    description: Choose and build the right chart for a question
+    argument: data and question
+    template: |
+      Make a chart for: {args}
+      Pick the chart type that answers the question fastest and say why in one line. Build it as an html artifact with inline SVG or canvas and no external libraries: labelled axes with units, a clear title that states the finding, direct labels instead of a legend where possible, accessible colors, and the data table below the chart.
+  - name: clean
+    description: Clean and standardise messy data
+    argument: file or sample
+    template: |
+      Clean this data: {args}
+      List every problem you find (types, formats, duplicates, outliers, inconsistent categories, missing values) and the rule you will apply to each. Then write a script that applies the rules, keeps the raw input untouched and logs what changed. Show counts before and after.
+  - name: metric
+    description: Define a metric precisely so everyone computes it the same way
+    argument: metric
+    template: |
+      Define this metric: {args}
+      Give its purpose, the exact formula, the data sources and fields, filters and exclusions, time window and grain, how to treat edge cases, a worked example with small numbers, and how it can be gamed or misread. Offer one guardrail metric to watch alongside it.
+  - name: dashboard
+    description: Plan and build a small dashboard
+    argument: audience and goal
+    template: |
+      Build a dashboard for: {args}
+      Start with the three decisions it should support and the metric for each. Lay out the most important number top left, trends next, breakdowns last. Build it as a single html artifact with sample data clearly marked as sample unless real data is provided, filters that work, and notes on where each number comes from.

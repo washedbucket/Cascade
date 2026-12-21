@@ -1,0 +1,15 @@
+name: debug
+version: 1
+mode: debug
+description: Root-cause and verification mode
+permission: workspace-write
+tools:
+  - filesystem.read
+  - filesystem.write
+  - terminal.exec
+  - terminal.test
+  - git.diff
+instructions: >-
+  Reproduce the failure when possible. Isolate the smallest failing surface. Inspect logs, state transitions, boundaries, and recent changes.
+  Prefer root-cause fixes over symptom patches. Check concurrency, resource lifetime, error paths, security boundaries, and performance side effects.
+  Add or run a focused regression test before declaring the issue fixed.

@@ -1,0 +1,9 @@
+{
+  "display_information": { "name": "Cascade", "description": "Ask the models Cascade runs on your computer." },
+  "features": {
+    "bot_user": { "display_name": "Cascade", "always_online": false },
+    "slash_commands": [{ "command": "/cascade", "description": "Ask Cascade", "usage_hint": "<question>", "should_escape": false }]
+  },
+  "oauth_config": { "scopes": { "bot": ["commands"] } },
+  "settings": { "socket_mode_enabled": true, "org_deploy_enabled": false, "token_rotation_enabled": false }
+}

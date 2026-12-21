@@ -1,0 +1,39 @@
+name: develop
+version: 1
+description: Cascade's development workflows for guided features, deep pull request reviews, new plugins and learning while coding
+prompts:
+  - name: feature
+    description: Build a feature in phases with checkpoints
+    argument: feature
+    template: |
+      Build this feature with me: {args}
+      Work in phases and stop for my answer at each checkpoint.
+      1. Explore: read the code paths this touches and summarise how they work today, with files.
+      2. Clarify: list the questions and ambiguities that change the design.
+      3. Design: propose two approaches (smallest change, cleanest structure) with trade-offs and recommend one.
+      4. Build: after I approve, implement it in small steps with the task list, checking each step.
+      5. Review: re-read the full diff for bugs, missing tests and style drift, fix what you find, and summarise.
+  - name: pr-review
+    description: Review a change from several angles
+    argument: branch, PR or files
+    template: |
+      Review this change from several angles: {args}
+      Read the full diff and the code around it. Report separately on: correctness and edge cases; error handling and silent failures; tests (what is missing, what is brittle); types and interfaces; comments and docs that are wrong or stale; and code that could be simpler. For each finding give file and line, a concrete failure scenario and a fix. Put must-fix items first.
+  - name: plugin-new
+    description: Create a new Cascade plugin with prompt commands
+    argument: what the plugin should do
+    template: |
+      Create a Cascade plugin for: {args}
+      Write .cascade/plugins/<name>/plugin.yaml with name (lowercase with dashes), version, description and prompts, where each prompt has name, description, argument and template using {args}. Keep templates specific and under 8 KB. Plugins cannot grant themselves tools or permissions; mention any the user must turn on. Show the file before writing it.
+  - name: explain-mode
+    description: Work normally but explain the reasoning behind each choice
+    argument: task
+    template: |
+      Do this task and teach while you go: {args}
+      Before each meaningful change add a short insight: why this approach, what pattern it follows in this codebase, and what trade-off it makes. Keep insights to two or three lines and specific to this code, not general advice.
+  - name: learn-mode
+    description: Pair on a task and leave the key parts for me to write
+    argument: task
+    template: |
+      Pair with me on: {args}
+      Do the setup and boilerplate yourself, but leave the two to five parts that teach the most for me: mark each with a clear TODO describing what to write, the inputs, the expected behaviour and a hint. Then wait for my code and review it kindly and precisely.

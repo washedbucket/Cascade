@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="preload" href="fonts/cascade-sans.woff2" as="font" type="font/woff2" crossorigin>
+<title>Cascade: building independent tooling</title>
+<meta name="description" content="Independent tooling written in Rust: AI, databases, media, networking, Git, containers and apps that run on your own computer.">
+<link rel="icon" href="icon.svg">
+<style>
+@font-face{font-family:Cascade Sans;src:url(fonts/cascade-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Mono;src:url(fonts/cascade-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{--bg:#0c0c0c;--card:#111112;--line:#222227;--text:#fff;--soft:#9ca6c6;--link:#d3daf0;--blue:#2f6bff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.6 Cascade Sans,system-ui,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wrap{width:min(1200px,100% - 48px);margin-inline:auto}
+header{position:absolute;inset:0 0 auto;z-index:9}
+header .wrap{display:flex;align-items:center;height:80px;width:calc(100% - 48px);gap:16px}
+.brand{display:flex;align-items:center;gap:8px;font:600 21px Cascade Sans,sans-serif;letter-spacing:-.04em;flex:1}
+.brand img{width:120px;height:34px}
+.badge{font:600 9px/1 Mono,monospace;letter-spacing:.1em;color:var(--soft);border:1px solid var(--line);border-radius:3px;padding:3px 4px}
+nav{display:flex;gap:clamp(16px,2.4vw,48px);white-space:nowrap;font-size:16px;color:var(--link)}nav a:hover{color:#fff}
+.right{flex:1;display:flex;justify-content:flex-end;align-items:center;gap:16px}
+.ring{display:inline-flex;align-items:center;height:40px;padding:1.5px;border-radius:5px;background:linear-gradient(135deg,#fab68b,#3a29ff)}
+.ring span{display:flex;align-items:center;height:37px;padding:0 16px;border-radius:4px;background:linear-gradient(#212127,#101012);font-size:15px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:40px;padding:0 18px;border-radius:4px;background:#fff;color:#0c0c0c;font-weight:500;font-size:16px;transition:opacity .15s}
+.pill:hover{opacity:.85}.pill.dim{background:none;color:#fff}.pill.dim::after{content:"\2192"}
+#grid{position:absolute;inset:0;z-index:-2;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:108px 108px;background-position:50% 0;-webkit-mask-image:radial-gradient(ellipse 34% 14% at 50% 320px,transparent 60%,#000 100%);mask-image:radial-gradient(ellipse 34% 14% at 50% 320px,transparent 60%,#000 100%)}
+main{position:relative;isolation:isolate}
+h1,h2,h3{font-weight:500}
+h1{font-size:clamp(40px,4.6vw,64px);line-height:1;letter-spacing:-.05em}
+h2{font-size:clamp(32px,3.4vw,48px);line-height:1.08;letter-spacing:-.05em}
+h3{font-size:20px;letter-spacing:-.01em;line-height:1.4;margin-bottom:8px}
+.hero{position:relative;padding:184px 0 0;text-align:center}
+.hero h1{max-width:660px;margin:0 auto}
+.hero p{color:var(--soft);max-width:472px;margin:32px auto 0;line-height:26px;letter-spacing:.005em}
+.actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.frame{position:absolute;border:1px solid rgba(90,140,255,.55);background:linear-gradient(135deg,rgba(250,140,90,.16),rgba(58,41,255,.18));animation:float 9s ease-in-out infinite}
+.frame::before{content:attr(data-label);position:absolute;left:0;top:-22px;font-size:11px;color:var(--soft);white-space:nowrap}
+.frame i,.sel i{position:absolute;width:7px;height:7px;background:#0c0c0c;border:1px solid #5a8cff}
+.frame i:nth-child(1),.sel i:nth-child(1){left:-4px;top:-4px}.frame i:nth-child(2),.sel i:nth-child(2){right:-4px;top:-4px}.frame i:nth-child(3),.sel i:nth-child(3){left:-4px;bottom:-4px}.frame i:nth-child(4),.sel i:nth-child(4){right:-4px;bottom:-4px}
+.frame.a{left:5%;top:150px;width:160px;height:160px}.frame.b{right:6%;top:300px;width:120px;height:82px;animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-14px)}}
+.app{position:relative;width:min(1400px,100% - 32px);margin:88px auto 0;border:1px solid var(--line);border-radius:14px;background:#111113;padding:8px;box-shadow:0 60px 140px rgba(0,0,0,.7)}
+.bar{display:flex;gap:8px;padding:6px 8px 12px}.bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.bar i+i{background:#febc2e}.bar i+i+i{background:#28c840}
+.term{position:absolute;right:-8px;bottom:-56px;width:380px;border:1px solid #2c2c33;border-radius:10px;background:rgba(18,18,20,.96);box-shadow:0 30px 70px rgba(0,0,0,.65);font:12px/1.8 Mono,monospace;text-align:left;z-index:3}
+.term .bar{border-bottom:1px solid var(--line);padding:10px 12px}.term .bar i{width:10px;height:10px}
+.term pre{font:inherit;padding:14px 16px;height:148px;overflow:hidden;white-space:pre-wrap;color:#cfd3e2}
+.cursor{position:absolute;left:44%;bottom:-18px;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#1a1a1f;border:1px solid #2c2c33;font-size:13px;color:var(--soft);animation:float 6s ease-in-out infinite}
+.cursor b{color:#fff;font-weight:500}.cursor::before{content:"";position:absolute;left:-12px;top:-14px;border:7px solid transparent;border-top:12px solid #5a8cff;transform:rotate(-40deg)}
+.works{display:flex;justify-content:center;flex-wrap:wrap;gap:16px 56px;padding:170px 24px 40px;color:#70778f;font:500 18px Cascade Sans,sans-serif;letter-spacing:-.02em}
+.works .lead{width:100%;text-align:center;font-size:13px;letter-spacing:0;color:var(--soft)}
+section{padding:140px 0 0}
+.center{text-align:center}.center p{color:var(--soft);max-width:520px;margin:24px auto 0}
+.stage{position:relative;width:min(1040px,100% - 48px);margin:64px auto 0}
+.screen{position:relative;aspect-ratio:16/9;border:1px solid rgba(250,182,139,.45);background:#07070b;overflow:hidden;display:grid;place-items:center}
+#fx{position:absolute;inset:0;width:100%;height:100%}
+.prompt{position:relative;width:min(560px,88%);background:rgba(12,12,14,.94);border:1px solid #2a2a31;border-radius:10px;padding:18px 20px;text-align:left}
+.prompt .typed{min-height:52px;font-size:17px}
+.prompt .foot{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}
+.prompt .go{width:30px;height:30px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-weight:700}
+.typed::after,.caret::after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:text-bottom;background:#febc8b;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tile{position:absolute;width:120px;height:120px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(#17171b,#0f0f11);display:grid;place-items:center;font:600 15px Cascade Sans,sans-serif;color:var(--link);animation:float 10s ease-in-out infinite}
+.tile.t1{left:-150px;top:8%}.tile.t2{left:-100px;bottom:4%;animation-delay:-3s}.tile.t3{right:-150px;top:2%;animation-delay:-6s}.tile.t4{right:-110px;bottom:12%;animation-delay:-8s}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);margin-top:56px}
+.steps li{padding:0 24px 28px;border-left:1px solid var(--line);text-align:left}.steps li:first-child{border-left:0}
+.steps .pill{display:flex;width:max-content;max-width:100%;margin-top:18px;height:34px;font-size:14px}#downloads .steps li{padding-top:24px}#downloads .steps+.steps{margin-top:16px}.steps b{display:block;font:500 16px Cascade Sans,sans-serif;margin-bottom:8px}.steps span{color:var(--soft);font-size:14px}
+.pic{height:220px;margin:0 -24px 24px;display:grid;place-items:center;position:relative;overflow:hidden}
+.pic::before{content:"";position:absolute;width:70%;height:50%;border-radius:50%;background:linear-gradient(90deg,#2f6bff,#8a4dff);filter:blur(60px);opacity:.3}
+.pic em{position:relative;font:500 13px Mono,monospace;font-style:normal;padding:16px 20px;border-radius:12px;border:1px solid #2c2c33;background:#151518;color:var(--link);white-space:pre}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:56px}
+.head p{color:var(--soft);max-width:420px;font-size:15px}
+.list{border-top:1px solid var(--line)}
+.list a{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px;padding:26px 0;border-bottom:1px solid var(--line);color:var(--soft)}
+.list b{font-size:clamp(28px,5vw,52px);font-weight:500;letter-spacing:-.03em;line-height:1;color:#ededf0}.list span{font-size:16px}
+.list a:hover b,.list a:focus-visible b{color:#2f6bff}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.card{background:var(--bg);padding:32px 32px 0;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;min-height:440px}
+.card.wide{grid-column:1/-1}.card p{color:var(--soft);font-size:15px;margin-bottom:20px;max-width:560px}
+.card .pill{margin-bottom:28px;height:34px;font-size:14px}
+.art{display:block;margin-top:auto;align-self:stretch;background:#101013;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:20px;height:210px;overflow:hidden;font:12.5px/1.9 Mono,monospace;white-space:pre;color:#cfd3e2;transition:border-color .2s}
+a.art:hover{border-color:#2f6bff}
+.k{color:#a58bff}.s{color:#7ab8ff}.m{color:#6b7088}
+.ask{width:min(880px,100% - 48px);margin:56px auto 0;border:1px solid var(--line);border-radius:14px;background:#111113;padding:28px 32px;text-align:left}
+.ask small{display:block;font:12px/2 Mono,monospace;color:#70778f;white-space:pre}
+.ask .pill{margin-top:20px}.ask .caret{font-size:clamp(20px,2.6vw,30px);letter-spacing:-.03em;line-height:1.3;margin:24px 0 40px;min-height:2.6em}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:56px}
+.grid .cmd{display:flex;flex-direction:column;gap:6px;background:var(--bg);padding:24px;transition:background .15s}.grid .cmd:hover{background:#131317}
+.grid b{font-weight:500;font-size:16px}.grid span{color:var(--soft);font-size:14px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.split .cmd{background:var(--bg);padding:32px}.split ul{padding-left:18px;color:var(--soft)}
+.faq{width:min(760px,100% - 48px);margin:56px auto 0}
+.faq details{border-bottom:1px solid var(--line)}.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:22px 0;font-size:17px}
+.faq summary::after{content:"+";color:var(--soft)}.faq details[open] summary::after{content:"\2212"}.faq details p{color:var(--soft);padding:0 0 22px}
+.end{padding:220px 0 140px}.end h2{font-size:clamp(52px,9.5vw,136px);line-height:.95;letter-spacing:-.06em;margin-bottom:56px}
+.end .sel{position:relative;display:inline-block;padding:0 .06em;background:linear-gradient(135deg,rgba(250,140,90,.14),rgba(58,41,255,.2));outline:1px solid rgba(90,140,255,.55)}
+.end .actions{justify-content:flex-start}
+footer{border-top:1px solid var(--line);padding:56px 0;font-size:14px;color:var(--soft)}
+footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+footer b{display:block;color:#fff;font-weight:500;margin-bottom:12px}footer a:not(.brand){display:block;padding:3px 0}footer a:hover{color:#fff}footer .brand{color:#fff;align-self:start}
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}.js .rv.in{opacity:1;transform:none}
+.window{display:grid;grid-template-columns:240px minmax(0,1fr);margin:64px auto 0;text-align:left;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#000;box-shadow:0 40px 90px rgba(0,0,0,.5);font-size:14px}
+.side{background:#0c0c0d;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px;color:#cfd1d6}
+.lights{display:flex;gap:8px;margin:0 4px 16px}.lights i{width:12px;height:12px;border-radius:50%;background:#3a3b3f}
+.seg{display:flex;background:#1a1a1c;border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;font:inherit;text-align:center;border-radius:8px;padding:4px;color:var(--soft);cursor:pointer;transition:background .15s,color .15s}.seg button.on{background:#2b2b2e;color:#fff}
+.side .row{display:block;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:6px 10px;border-radius:8px;cursor:pointer;transition:background .15s}
+.side .row:hover,.side .row.on{background:#1b1b1d}
+.main{display:flex;flex-direction:column;height:540px;padding:18px clamp(16px,4vw,48px)}
+.main .h{display:block;margin-bottom:6px}
+.msgs{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.me{width:fit-content;max-width:90%;margin:12px 0 18px auto;background:#1d1d1f;border-radius:18px;padding:9px 16px}
+.ai{margin-bottom:12px}
+.msgs ol{padding-left:20px;margin:12px 0;color:#d8dade}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid var(--line);background:#121214;color:#cfd1d6;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;transition:background .15s}.chip:hover{background:#1f1f22}
+.field{background:#161617;border:1px solid var(--line);border-radius:18px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:12px}
+.field textarea{flex:1;min-width:0;resize:none;border:0;outline:0;background:none;color:#fff;font:inherit;line-height:1.5;padding:4px 0}
+.field textarea::placeholder{color:#6f727a}
+.modelbtn{border:0;background:none;color:#8d9097;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}.modelbtn:hover{color:#fff}
+.send{flex:0 0 32px;height:32px;border-radius:50%;border:0;background:#fff;color:#0b0c0e;font:600 16px/1 Cascade Sans,sans-serif;cursor:pointer}
+.steps2{list-style:none;display:grid;gap:10px;margin:4px 0 16px}
+.steps2 li{display:flex;align-items:center;gap:10px;color:#6f727a}
+.steps2 li::before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid #4a4c52}
+.steps2 li.now{color:#fff}.steps2 li.now::before{border-color:#fff;border-top-color:transparent;animation:spin .8s linear infinite}
+.steps2 li.done{color:#d8dade}.steps2 li.done::before{background:#fff;border-color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:10px 12px;border-radius:12px;cursor:pointer}
+.item:hover{background:#151517}.item small{color:var(--soft)}.grow{flex:1;min-width:0}
+.find{width:100%;border:1px solid var(--line);background:#161617;color:#fff;font:inherit;border-radius:12px;padding:9px 14px;margin:6px 0 10px;outline:0}
+.window{margin:0;border-radius:8px;box-shadow:none;border-color:var(--line)}
+.side{background:#0f0f11}.lights{display:none}.main{background:#09090a}.field,.find,.me,.chip,.dd>button{border-radius:8px}.send{border-radius:8px}
+.dd{position:relative}
+.dd>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:108px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#16161a;color:#fff;font:inherit;font-size:14px;line-height:1;cursor:pointer}
+.dd>button svg{width:12px;height:12px;transition:transform .2s}.dd.open>button svg{transform:rotate(180deg)}
+.dd ul{position:absolute;right:0;top:calc(100% + 8px);min-width:100%;list-style:none;padding:6px;border-radius:16px;background:#141416;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.5);z-index:20}
+.dd ul[hidden]{display:none}
+.dd li{padding:8px 14px;border-radius:10px;text-align:center;white-space:nowrap;font-size:14px;line-height:1.3;color:#d5d8de;cursor:pointer}
+.dd li:hover,.dd li.cur{background:rgba(255,255,255,.1);color:#fff}.dd li[aria-selected=true]{color:#fff;font-weight:600}
+.dd ul{border-radius:10px}.dd li{border-radius:6px}
+@media (max-width:1320px){.tile{display:none}.term{right:8px}}
+@media (max-width:1100px){.frame,.cursor{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .wrap{grid-template-columns:1fr 1fr}}
+@media (max-width:1100px){nav{display:none}}@media (max-width:900px){nav{display:none}.term{position:static;width:auto;margin-top:8px}.cards,.split,.steps{grid-template-columns:minmax(0,1fr)}.steps li{border-left:0;border-top:1px solid var(--line)}.card{padding:28px 22px 0;min-height:0}.window{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:12px}.seg{margin:0 6px 0 0}.side .row{width:auto}.main{height:520px}section{padding-top:96px}.screen{aspect-ratio:4/5}}
+@media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.brand .badge{display:none}.right .ring{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;transform:none}}
+html{color-scheme:dark;-webkit-tap-highlight-color:rgba(47,107,255,.25)}
+a,button,summary{touch-action:manipulation}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+section,[id]{scroll-margin-top:24px}
+.skip{position:absolute;left:16px;top:-64px;z-index:10;padding:8px 14px;border-radius:4px;background:#fff;color:#0c0c0c}.skip:focus{top:16px}
+.sk{flex:1;display:flex;flex-direction:column;gap:16px}.sk i{height:16px;border-radius:8px;background:#1d1d1f;animation:pulse 1.2s ease-in-out infinite alternate}
+.sk i:nth-child(1){width:40%;height:40px;align-self:flex-end}.sk i:nth-child(2){width:80%}.sk i:nth-child(3){width:64%}.sk i:nth-child(4){width:72%}
+@keyframes pulse{to{opacity:.4}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <a class="brand" href="./"><img src="wordmark.png" alt="Cascade" width="120" height="34" translate="no" fetchpriority="high"> <span class="badge">BETA</span></a>
+  <nav aria-label="Sections"><a href="#parts">What is inside</a><a href="#apps">Apps</a><a href="#downloads">Downloads</a><a href="#build">Build</a><a href="#try">Try it</a><a href="#faq">Questions</a></nav>
+  <div class="right"><a href="https://github.com/washedbucket">GitHub</a><div class="dd" id="lang"></div><a class="ring" href="app/index.html"><span>Open in browser</span></a></div>
+</div></header>
+<main id="main">
+<div id="grid" aria-hidden="true"></div>
+<div class="hero">
+  <div class="frame a" data-label="Chat.rs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="frame b" data-label="Model.gguf" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <h1>Building independent tooling.</h1>
+  <p>Software written in Rust that runs on your own computer: AI, databases, media, networking, Git, containers and apps. No service you have to depend on.</p>
+  <div class="actions"><a class="pill" href="app/index.html">Try the WebAssembly build</a><a class="pill dim" href="#apps">See the apps</a></div>
+  <div class="app">
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="window" id="demo">
+    <div class="side"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="seg"><button type="button" data-mode="chat">Chat</button><button type="button" data-mode="work">Work</button></div><button type="button" class="row" data-view="new">New chat</button><button type="button" class="row" data-view="search">Search</button><button type="button" class="row" data-view="hub">Model hub</button><button type="button" class="row" data-view="library">Library</button><a class="row" href="app/ide/index.html">IDE</a></div>
+    <div class="main" id="stage" aria-busy="true"><div class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+  </div>
+
+    <div class="term" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><pre id="term"></pre></div>
+    <div class="cursor" aria-hidden="true"><b>Cascade</b><span>writing hello.txt</span></div>
+  </div>
+</div>
+
+<div class="works"><span class="lead">Runs and speaks</span><span>GGUF</span><span>Hugging Face</span><span>WebGPU</span><span>CUDA</span><span>Vulkan</span><span>Metal</span><span>MCP</span></div>
+
+<section id="parts"><div class="wrap rv">
+  <div class="center"><h2>Built from the ground up.</h2></div>
+  <div class="grid">
+    <div class="cmd"><b>Rustclad</b><span>A SQL database in one file, with a console, a REST API and an MCP server.</span></div>
+    <div class="cmd"><b>Minis</b><span>Containers and sandboxes without a daemon and without root.</span></div>
+    <div class="cmd"><b>Scade</b><span>Code intelligence for agents, from the command line or over MCP.</span></div>
+    <div class="cmd"><b>Ide</b><span>A code editor with its own text engine and language support built in.</span></div>
+    <div class="cmd"><b>Studio</b><span>Photo, vector, video, audio, 3D, design and office apps.</span></div>
+    <div class="cmd"><b>Inference engine</b><span>More than a hundred model architectures from GGUF and Hugging Face files, on CPUs and GPUs.</span></div>
+    <div class="cmd"><b>Mediaplumber</b><span>Containers, codecs, audio DSP and imaging in Rust.</span></div>
+    <div class="cmd"><b>Netwrd</b><span>TLS, HTTP, WebSocket and proxies.</span></div>
+    <div class="cmd"><b>Git</b><span>Git in pure Rust, with clone, fetch and push over HTTPS.</span></div>
+    <div class="cmd"><b>Reach</b><span>Lets a model read past the context it was trained on.</span></div>
+    <div class="cmd"><b>Train</b><span>Fine-tuning that merges back into the model exactly.</span></div>
+    <div class="cmd"><b>Libs</b><span>The shared foundation: files, a sealed key store, codecs and parsers.</span></div>
+    <div class="cmd"><b>Nrl</b><span>My own rendering library: text, layout and drawing, on every platform and in the browser.</span></div>
+    <div class="cmd"><b>LwLaF</b><span>The application framework: apps run from a pack, and Tauri and Electron names keep working.</span></div>
+    <div class="cmd"><b>Smear</b><span>A reactive UI library that patches exactly what changed, drawn by Nrl.</span></div>
+  </div>
+
+</div></section>
+
+<section id="try" class="center rv"><h2>Run a model inside this tab.</h2>
+  <div class="stage">
+    <div class="tile t1" aria-hidden="true">Rust</div><div class="tile t2" aria-hidden="true">WASM</div><div class="tile t3" aria-hidden="true">GGUF</div><div class="tile t4" aria-hidden="true">WebGPU</div>
+    <div class="screen"><canvas id="fx" aria-hidden="true"></canvas>
+      <a class="prompt" href="app/index.html"><div class="typed" data-type="Explain how a hash table works|Write a Rust function that reverses a list|Summarize this file for me"></div><div class="foot"><span>Open Chat</span><span class="go">&#8593;</span></div></a>
+    </div>
+  </div>
+  <div class="wrap"><p>The inference engine is compiled to WebAssembly and uses your GPU through WebGPU where the browser allows it.</p></div>
+</section>
+
+<section><div class="wrap rv"><div class="center"><h2>Get started in three steps</h2></div>
+  <ol class="steps">
+    <li><div class="pic" aria-hidden="true"><em>cascade</em></div><b>Open the chat</b><span>Go to the model hub, or press Open GGUF for a file of your own.</span></li>
+    <li><div class="pic" aria-hidden="true"><em>model.gguf</em></div><b>Pick a small model</b><span>It is downloaded from Hugging Face into your browser's private files.</span></li>
+    <li><div class="pic" aria-hidden="true"><em>&gt; hello</em></div><b>Ask</b><span>Your messages are answered on your own computer.</span></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap rv">
+  <div class="head"><h2>One workspace,<br>many tools.</h2><p>Each of these is part of Cascade and built in the same way, from the ground up.</p></div>
+  <div class="list"><a href="app/index.html"><b>Chat</b><span>Talk to local models</span></a><a href="app/ide/index.html"><b>IDE</b><span>Write and run code</span></a><a href="app/studio/index.html"><b>Studio</b><span>Photo, video and design</span></a><a href="#parts"><b>Git</b><span>Commits and branches</span></a><a href="#parts"><b>MiniS</b><span>Isolated sandboxes</span></a><a href="#parts"><b>MCP</b><span>Tools for your agents</span></a></div>
+</div></section>
+
+<section id="apps"><div class="wrap rv">
+  <div class="head"><h2>Expanding capabilities.<br>Work on your terms.</h2><p>Each of these opens right here, with nothing to install.</p></div>
+  <div class="cards">
+    <article class="card wide"><h3>Chat, desktop or terminal</h3><p>The desktop interface, with a command line view of the same chats one click away.</p><a class="pill" href="app/index.html">Open Chat</a>
+      <a class="art" href="app/index.html" tabindex="-1" aria-hidden="true"><span class="m">cascade</span>
+
+&gt; /models
+SmolLM2-135M-Instruct
+&gt; <span class="m">Message, or /help</span></a></article>
+    <article class="card"><h3>IDE</h3><p>The editor, with a project that is saved in your browser.</p><a class="pill" href="app/ide/index.html">Open IDE</a>
+      <a class="art" href="app/ide/index.html" tabindex="-1" aria-hidden="true"><span class="m">main.rs</span>
+
+<span class="k">fn</span> main() {
+    println!(<span class="s">"Hello"</span>);
+}</a></article>
+    <article class="card"><h3>Studio</h3><p>Photo, vector, video, audio, 3D, design and office in one window.</p><a class="pill" href="app/studio/index.html">Open Studio</a>
+      <a class="art" href="app/studio/index.html" tabindex="-1" aria-hidden="true"><span class="m">File  Edit  Image  Layer  Filter</span>
+
+
+      <span class="k">+ New</span>     <span class="s">Open</span>
+
+      <span class="m">Drop images here</span></a></article>
+  </div>
+
+</div></section>
+
+<section class="center rv"><h2>Or ask from your terminal</h2>
+  <div class="ask"><small>&gt; cascade chat
+&gt; cascade chat --mode code
+&gt; cascade chat -c</small><div class="caret" data-type="Fix the failing test in this folder|Add a discount option to the cart|What changed since yesterday?"></div><a class="pill" href="app/index.html">Open in browser</a></div>
+</section>
+
+<section id="downloads"><div class="wrap rv"><div class="center"><h2>Downloads</h2><p>Beta builds, free and open source.</p></div>
+  <ol class="steps">
+    <li><b>Windows</b><span>Installer, .exe or .msi, Intel, AMD and ARM.</span><a class="pill" href="https://github.com/washedbucket/Cascade/releases/latest">Download for Windows</a></li>
+    <li><b>macOS</b><span>Disk image, .dmg, Apple silicon and Intel.</span><a class="pill" href="https://github.com/washedbucket/Cascade/releases/latest">Download for macOS</a></li>
+    <li><b>Linux</b><span>AppImage, .deb or .rpm, x86-64 and ARM64.</span><a class="pill" href="https://github.com/washedbucket/Cascade/releases/latest">Download for Linux</a></li>
+  </ol>
+  <ol class="steps">
+    <li><b>Android</b><span>Local models on your phone. .apk, 64-bit ARM.</span><a class="pill" href="https://github.com/washedbucket/Cascade/releases/latest/download/cascade-android.apk">Download for Android</a></li>
+    <li><b>iPhone</b><span>Local models on your phone. Unsigned .ipa to sideload.</span><a class="pill" href="https://github.com/washedbucket/Cascade/releases/latest/download/cascade-ios.ipa">Download for iPhone</a></li>
+    <li><b>iPad</b><span>Interface preview, unsigned .ipa to sideload.</span><a class="pill" href="https://github.com/washedbucket/Cascade/releases/latest/download/cascade-ios.ipa">Download for iPad</a></li>
+  </ol>
+  <ol class="steps">
+    <li><b>BSD and more</b><span>Command line for FreeBSD, NetBSD, OpenBSD, RISC-V, 32-bit ARM and x86.</span><a class="pill" href="https://github.com/washedbucket/Cascade/releases/latest">Download the command line</a></li>
+    <li><b>Arduino and boards</b><span>Hashing and signatures as a library, no operating system needed.</span><a class="pill" href="https://github.com/washedbucket/Cascade/releases/latest">Download the library</a></li>
+  </ol>
+</div></section>
+
+<section id="build"><div class="wrap rv"><div class="center"><h2>Build it yourself</h2><p>You need Git, Rust 1.90 or newer, Node.js 20 or newer and your system's web view.</p></div>
+  <div class="ask"><small>git clone https://github.com/washedbucket/Cascade
+cd Cascade
+cargo build --release
+cd frontend
+npm ci
+npx tauri build</small><a class="pill" href="https://github.com/washedbucket/Cascade#build-from-source">Read the build notes</a></div>
+</div></section>
+
+
+
+
+<section><div class="wrap rv"><div class="split">
+  <div class="cmd"><div><h3>In the browser</h3><ul><li>Chat with local GGUF models</li><li>Model hub search and downloads</li><li>Memory, instructions and chat history</li><li>Editing files in the IDE, and Studio's browser tools</li><li>Everything saved stays in this browser</li></ul></div></div>
+  <div class="cmd"><div><h3>Needs the desktop app</h3><ul><li>Agents that run commands and edit your disk</li><li>Terminals, git, builds and debugging</li><li>Training and media generation</li><li>System integrations</li><li>Large models beyond what a tab can hold</li></ul></div></div>
+</div></div></section>
+
+<section id="faq"><div class="center"><h2>Questions</h2></div>
+  <div class="faq rv">
+    <details><summary>Is it free?</summary><p>Yes. My own code is under the BSD 3-Clause license.</p></details>
+    <details><summary>Does my data leave my computer?</summary><p>With a local model, no. If you connect a provider model, your messages go to that provider.</p></details>
+    <details><summary>Is it finished?</summary><p>No. This is a beta preview, so expect rough edges.</p></details>
+    <details><summary>Do I need to install anything?</summary><p>Not to try it: the browser build runs here. Agents, terminals and training need the desktop app.</p></details>
+  </div>
+</section>
+
+<div class="wrap end"><h2>See you on<br>your <span class="sel">machine</span></h2><div class="actions"><a class="pill" href="app/index.html">Open Cascade</a></div></div>
+</main>
+<footer><div class="wrap">
+  <div><a class="brand" href="./"><img src="wordmark.png" alt="Cascade" width="120" height="34" translate="no"></a><span>Cascade, made by washedbucket. BSD 3-Clause.</span></div>
+  <div><b>Apps</b><a href="#downloads">Downloads</a><a href="app/index.html">Chat</a><a href="app/ide/index.html">IDE</a><a href="app/studio/index.html">Studio</a></div>
+  <div><b>Community</b><a href="#build">Build it yourself</a></div>
+  <div><b>What is inside</b><a href="#parts">Inference engine</a><a href="#parts">Mediaplumber</a><a href="#parts">Netwrd</a></div>
+</div></footer>
+<script src="lang.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

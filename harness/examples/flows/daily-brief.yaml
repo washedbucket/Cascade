@@ -1,0 +1,40 @@
+name: daily-brief
+description: Fetch a JSON feed, summarize it with the active provider, and save a dated note.
+trigger:
+  kind: schedule
+  every_minutes: 1440
+nodes:
+  - id: feed
+    kind: http.request
+    with:
+      url: https://hacker-news.firebaseio.com/v0/topstories.json
+      method: GET
+
+  - id: first
+    kind: json.extract
+    needs: [feed]
+    with:
+      json: "{{ feed.body }}"
+      pointer: /0
+
+  - id: story
+    kind: http.request
+    needs: [first]
+    with:
+      url: "https://hacker-news.firebaseio.com/v0/item/{{ first.text }}.json"
+
+  - id: summary
+    kind: llm.ask
+    needs: [story]
+    with:
+      system: You write two-sentence factual summaries.
+      prompt: "Summarize this item as two sentences:\n{{ story.body }}"
+
+  - id: save
+    kind: file.write
+    needs: [summary]
+    with:
+      path: "notes/brief-{{ now.date }}.md"
+      content: |
+
+        {{ summary.text }}

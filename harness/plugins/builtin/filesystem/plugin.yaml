@@ -1,0 +1,11 @@
+name: filesystem
+version: 1
+description: Workspace-scoped file access
+tools:
+  - filesystem.read
+  - filesystem.write
+permissions:
+  - workspace.read
+  - workspace.write
+commands:
+  - files

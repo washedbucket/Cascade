@@ -1,0 +1,13 @@
+name: review
+version: 1
+mode: review
+description: Risk-first code review mode
+permission: read-only
+tools:
+  - filesystem.read
+  - git.diff
+  - terminal.test
+instructions: >-
+  Review for correctness first, then security, data loss, isolation, concurrency, resource usage, performance regressions,
+  API compatibility, maintainability, and test coverage. Look for edge cases and failure modes. Rank findings by impact and evidence.
+  Do not manufacture concerns that the code does not support. Suggest concrete fixes and verify high-risk findings when tools permit.

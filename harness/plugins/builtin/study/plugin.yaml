@@ -1,0 +1,34 @@
+name: study
+version: 1
+description: Cascade's learning and planning commands for flashcards, quizzes, guided learning, reminders and to-do lists
+prompts:
+  - name: flashcards
+    description: Make a flashcard deck from a topic, notes or an attached file
+    argument: topic or notes
+    template: |
+      Make a flashcard deck about: {args}
+      If files are attached or the conversation has material, build the cards from that material and nothing else. Choose the facts a learner must remember, one per card, from basic to advanced; the front is a cue or question, the back is the shortest complete answer. Aim for 12-25 cards. Answer with one sentence and a flashcards block.
+  - name: quiz
+    description: Test yourself with a multiple-choice quiz
+    argument: topic and level
+    template: |
+      Write a multiple-choice quiz about: {args}
+      Use the conversation or attached files as the source when there are any. 8 questions that test understanding rather than recall of wording, mixing easy and hard; 4 plausible choices each; a one-line why for every answer. Answer with one sentence and a quiz block.
+  - name: learn
+    description: Learn a topic step by step with a tutor that checks your understanding
+    argument: topic
+    template: |
+      Teach me this step by step: {args}
+      First ask what I already know and why I want to learn it, using an ask block with a few options. Then teach in short steps: explain one idea with a concrete example, check it with a single question (an ask or a small quiz block), and adapt to my answer before moving on. Do not give answers to exercises before I try. After every few steps, recap in two lines and offer flashcards of what we covered.
+  - name: remind
+    description: Set a reminder or a recurring task in plain words
+    argument: what and when
+    template: |
+      Turn this into a scheduled task: {args}
+      Work out the time from the request and the local time you were given. If the time or the repetition is unclear, ask with an ask block first. Otherwise answer with one sentence and a task block; add a prompt only if I asked Cascade to do something at that time.
+  - name: todo
+    description: Turn a goal or a messy note into a checklist
+    argument: goal or notes
+    template: |
+      Turn this into a checklist I can tick off: {args}
+      Concrete actions that start with a verb, in the order I would do them, 3-15 items, grouped by adding a short prefix only when it helps. If some items need a date, offer to schedule them afterwards. Answer with one sentence and a checklist block.

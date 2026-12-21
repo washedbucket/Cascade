@@ -1,0 +1,23 @@
+name: terminal
+version: 1
+description: Sandboxed command execution
+tools:
+  - terminal.exec
+  - terminal.test
+permissions:
+  - workspace.read
+  - workspace.write
+  - process.sandbox
+commands:
+  - run
+prompts:
+  - name: test
+    description: Run the tests, explain failures and fix them
+    argument: scope
+    template: |
+      Find how this project runs its tests, run them (only this part if one is given: {args}), and report the result.
+      For each failure, find the root cause before changing anything; fix the code rather than the test unless the test is wrong, and say which. Re-run until green or until you hit something that needs a decision from the user.
+  - name: build
+    description: Build the project and fix compile errors
+    template: |
+      Build the project with its usual command, then fix the errors and warnings one root cause at a time, re-building after each fix. Do not silence warnings with attributes or casts unless that is the right fix; explain any you leave. Notes: {args}

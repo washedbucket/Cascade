@@ -1,0 +1,27 @@
+name: graph
+version: 1
+description: Local code map of functions, types and calls so the assistant finds code without searching blind
+tools:
+  - graph.find
+  - graph.api
+  - graph.trace
+  - graph.grep
+  - graph.map
+  - graph.impact
+permissions:
+  - workspace.read
+commands:
+  - graph
+prompts:
+  - name: explain
+    description: Explain how a piece of code works, using the code map
+    argument: symbol or file
+    template: |
+      Explain how this works: {args}
+      Use the code map tools to find the definition, its callers and what it calls before reading files. Describe the flow in order, the data it touches and the non-obvious parts, with file:line references. Keep it as short as the code allows.
+  - name: impact
+    description: Show what would be affected by changing a function or type
+    argument: symbol
+    template: |
+      Before anything changes, show the blast radius of changing: {args}
+      Use the code map impact and trace tools to list direct and indirect callers, tests that cover it and public entry points that reach it. Group by risk and say what to re-test.

@@ -1,0 +1,16 @@
+# The released SE image: the static (musl) `se` programs the release built for each architecture, on an image
+# with nothing else in it. TLS reads the image's own certificates. The release workflow
+# puts `bin/se-amd64`, `bin/se-arm64` and an empty `data/` folder next to this file; build it for both
+# architectures with `docker buildx build --platform linux/amd64,linux/arm64 -f Dockerfile.release .`.
+
+FROM gcr.io/distroless/static-debian12:nonroot
+ARG TARGETARCH
+COPY --chmod=0755 bin/se-${TARGETARCH} /usr/local/bin/se
+COPY --chown=65532:65532 data /data
+USER nonroot
+# Inside the container SE listens on every interface; publish the port only where you want it reachable.
+ENV SE_LISTEN=0.0.0.0:8080 \
+    SE_DATA=/data
+VOLUME /data
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/se"]

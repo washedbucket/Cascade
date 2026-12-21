@@ -1,0 +1,16 @@
+name: document
+version: 1
+description: PDF and structured document inspection
+tools:
+  - document.read
+  - document.render
+permissions:
+  - workspace.read
+commands:
+  - pdf
+prompts:
+  - name: summarize
+    description: Summarize an attached or named document
+    argument: file
+    template: |
+      Summarize {args} (or the documents attached to this message). Start with the main point in two sentences, then the key facts, numbers and dates, then anything that needs action. Quote sparingly and cite page or section numbers.

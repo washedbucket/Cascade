@@ -1,0 +1,40 @@
+name: engineering
+version: 1
+description: Cascade's engineering commands for architecture, incidents, standups, tech debt, API design and performance
+prompts:
+  - name: architecture
+    description: Map how a system or feature is built and where it bends
+    argument: system or area
+    template: |
+      Explain the architecture of: {args}
+      Read the code before describing it. Give the main parts and what each owns, how data and control flow between them (a short diagram in a mermaid artifact when it helps), the external dependencies, and where state lives. Then name the three riskiest seams: places where a change is likely to break something, and why. Cite files and functions for every claim.
+  - name: incident
+    description: Write a blameless incident review from notes, logs or a timeline
+    argument: what happened
+    template: |
+      Write a blameless incident review for: {args}
+      Sections: summary in three sentences; impact (who, how long, how bad, with numbers only if given); timeline in local time; root cause, found by asking why until you reach something a change can fix; what went well; what made it worse; action items, each with an owner role, a deadline suggestion and how we will know it worked. Mark every fact you inferred rather than read.
+  - name: standup
+    description: Turn recent work into a short standup update
+    argument: period or notes
+    template: |
+      Write my standup update for: {args}
+      Use the git history, the task list and any notes I give. Three short parts: done, next, blocked. One line per item, in plain words a teammate from another team would understand. No filler.
+  - name: debt
+    description: Find and rank technical debt in an area
+    argument: area
+    template: |
+      Audit technical debt in: {args}
+      Look for duplicated logic, dead code, missing tests around risky code, outdated dependencies, confusing names, oversized functions and leaky abstractions. Rank findings by cost of leaving them (bugs, slowdown, onboarding) against the effort to fix. Give the top five with file references and a first small step for each. Do not change code.
+  - name: api-design
+    description: Design or review an API before it ships
+    argument: API or use case
+    template: |
+      Design or review this API: {args}
+      Start from the calls a client makes, then define resources or functions, request and response shapes, errors, pagination, idempotency, versioning, auth and limits. Check naming consistency and what breaks existing clients. Show two example exchanges. List open questions.
+  - name: perf
+    description: Find and fix a performance problem with measurements
+    argument: slow thing
+    template: |
+      Make this faster: {args}
+      Measure first: find or write a benchmark or timing that reproduces the slowness and record the number. Profile or reason about where time goes, fix the biggest cost first, and measure again after each change. Report before and after numbers from this session only; never estimate numbers you did not measure.

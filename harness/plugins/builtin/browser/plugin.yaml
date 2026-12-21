@@ -1,0 +1,17 @@
+name: browser
+version: 1
+description: Policy-controlled web research
+tools:
+  - web.research
+permissions:
+  - network.policy
+commands:
+  - browse
+  - research
+prompts:
+  - name: research
+    description: Research a question on the web and answer with sources
+    argument: question
+    template: |
+      Research this on the web, within the network policy: {args}
+      Search more than once with different wording, prefer primary sources, and cross-check claims that matter. Answer first, then the supporting points with a source link for each. Say where sources disagree or where you could not confirm something.

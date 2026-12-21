@@ -1,0 +1,20 @@
+[package]
+name = "cascade-train"
+description = "Training core: autograd, networks, optimizer and data"
+version = "1.7.0"
+edition = "2024"
+rust-version = "1.90"
+repository.workspace = true
+license = "BSD-3-Clause"
+
+[dependencies]
+inference-gemm = { path = "../../../../Cascade-Engine/crates/inference-gemm" }
+anyhow.workspace = true
+serde_json = { workspace = true }
+rayon.workspace = true
+cascade-adapter.workspace = true
+inference-engine = { workspace = true, features = ["native"] }
+
+[features]
+cuda = ["inference-engine/cuda", "inference-gemm/cuda"]
+rocm = ["inference-engine/rocm", "inference-gemm/rocm"]

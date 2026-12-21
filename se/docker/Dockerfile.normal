@@ -1,0 +1,19 @@
+# The Debian form of the released SE image, with a shell and a package manager. Same context as Dockerfile.release,
+# which is the hardened form.
+
+FROM debian:bookworm-slim
+ARG TARGETARCH
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --home-dir /data --shell /usr/sbin/nologin se \
+    && mkdir -p /data \
+    && chown se /data
+COPY --chmod=0755 bin/se-${TARGETARCH} /usr/local/bin/se
+USER se
+# Inside the container SE listens on every interface; publish the port only where you want it reachable.
+ENV SE_LISTEN=0.0.0.0:8080 \
+    SE_DATA=/data
+VOLUME /data
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/se"]

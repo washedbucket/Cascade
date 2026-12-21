@@ -1,0 +1,1982 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+defaults:
+  run:
+    shell: bash
+    working-directory: Cascade
+
+jobs:
+  cascade:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Cascade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libasound2-dev xdg-utils patchelf rpm file
+      - name: Packaging tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sudo curl -fsSL -o /usr/local/bin/appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"
+          sudo chmod +x /usr/local/bin/appimagetool
+      - name: Packaging tools (Windows)
+        if: runner.os == 'Windows'
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }} -p cascade-cli --bin cascade --features tui
+      - name: Package
+        run: bash .github/release/package.sh cascade "${GITHUB_REF_NAME#v}" F3D5A99C-A4EE-555D-A321-5DA5D9824A94 target/${{ matrix.target }}/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--cascade-${{ matrix.target }}
+          path: Cascade/out/*
+  cascade-bridge:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Cascade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libasound2-dev xdg-utils patchelf rpm file
+      - name: Packaging tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sudo curl -fsSL -o /usr/local/bin/appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"
+          sudo chmod +x /usr/local/bin/appimagetool
+      - name: Packaging tools (Windows)
+        if: runner.os == 'Windows'
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }} -p cascade-bridge --bin cascade-bridge 
+      - name: Package
+        run: bash .github/release/package.sh cascade-bridge "${GITHUB_REF_NAME#v}" A46622F8-A8B2-5E0A-9441-D4A10D172D2E target/${{ matrix.target }}/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--cascade-bridge-${{ matrix.target }}
+          path: Cascade/out/*
+  desktop:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Cascade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libasound2-dev xdg-utils patchelf rpm file
+      - name: Build
+        working-directory: Cascade/frontend
+        run: |
+          case "$RUNNER_OS" in Linux) bundles=appimage,deb,rpm ;; Windows) bundles=nsis,msi ;; *) bundles=app,dmg ;; esac
+          mkdir -p "$GITHUB_WORKSPACE/Cascade/out"
+          collect() {
+            find "$GITHUB_WORKSPACE/Cascade/target/release/bundle" \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.rpm' \) -type f -exec cp {} "$GITHUB_WORKSPACE/Cascade/out/" \;
+            rm -rf "$GITHUB_WORKSPACE/Cascade/target/release/bundle"
+          }
+          npm ci
+          npx tauri build --bundles "$bundles"
+          collect
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--desktop-${{ matrix.os }}
+          path: Cascade/out/*
+  android:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Cascade
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: APK
+        run: |
+          NDK_HOME="$ANDROID_NDK_LATEST_HOME" sh frontend/scripts/android-native.sh arm64-v8a
+          mkdir -p out
+          cp target/android-native/cascade-preview.apk out/cascade-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--android
+          path: Cascade/out/*
+  ios:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: macos-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Cascade
+      - name: IPA for iPhone and iPad
+        run: |
+          sh frontend/scripts/ios-native.sh
+          mkdir -p out
+          cp target/ios-native/cascade-ios.ipa out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--ios
+          path: Cascade/out/*
+  extensions:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10"
+      - name: Package
+        run: |
+          mkdir -p out
+          cp LICENSE.md extensions/vscode/
+          (cd extensions/vscode && npx --yes @vscode/vsce@3 package -o ../../out/cascade-vscode.vsix)
+          (cd extensions/jetbrains && gradle buildPlugin && cp build/distributions/*.zip ../../out/)
+          (cd extensions/blender && zip -r ../../out/cascade-blender.zip cascade)
+          (cd extensions/browser && zip -r ../../out/cascade-browser.zip .)
+          cp extensions/slack/manifest.json out/cascade-slack-manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--extensions
+          path: Cascade/out/*
+  images:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Cascade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libasound2-dev xdg-utils patchelf rpm file
+      - name: Build
+        run: cargo build --release -p cascade-cli --features tui --bin cascade
+      - name: Container image and Kubernetes manifest
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out image
+          cp target/release/cascade LICENSE.md image/
+          printf 'FROM ubuntu:22.04\nRUN apt-get update && apt-get install -y ca-certificates\nCOPY cascade /usr/local/bin/\nCOPY LICENSE.md /usr/share/doc/cascade/\nENTRYPOINT ["cascade"]\n' > image/Dockerfile
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="ghcr.io/washedbucket/cascade:${GITHUB_REF_NAME#v}"
+          docker build -t "$tag" image
+          docker push "$tag"
+          docker save "$tag" | gzip > out/cascade-image.tar.gz
+          cat > out/cascade-k8s.yaml <<EOF
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata: { name: cascade }
+          spec:
+            replicas: 1
+            selector: { matchLabels: { app: cascade } }
+            template:
+              metadata: { labels: { app: cascade } }
+              spec:
+                containers:
+                  - name: cascade
+                    image: $tag
+                    args: ["serve"]
+          EOF
+      - name: Bootable ISO
+        run: |
+          sudo apt-get install -y grub-pc-bin grub-efi-amd64-bin xorriso mtools busybox-static cpio
+          sudo chmod +r /boot/vmlinuz-*
+          bash .github/release/iso.sh target/release/cascade out/cascade-x86_64.iso serve
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--images
+          path: Cascade/out/*
+  ports:
+    continue-on-error: true
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [armv7-unknown-linux-gnueabihf, riscv64gc-unknown-linux-gnu, i686-unknown-linux-gnu, x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, powerpc64le-unknown-linux-gnu, s390x-unknown-linux-gnu, powerpc64-unknown-linux-gnu, loongarch64-unknown-linux-gnu, arm-unknown-linux-gnueabihf, aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cross compiler
+        run: cargo install cross --locked
+      - name: Build
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p out
+          version="${GITHUB_REF_NAME#v}"
+          export CROSS_CONTAINER_OPTS="$(for f in "$GITHUB_WORKSPACE"/*/Cargo.toml; do [ "$f" = "$GITHUB_WORKSPACE/${GITHUB_REPOSITORY#*/}/Cargo.toml" ] || printf -- ' -v %s:%s:ro' "${f%/Cargo.toml}" "${f%/Cargo.toml}"; done)"
+          rustup target add "$TARGET" || true
+          cross build --release --target "$TARGET" -p cascade-cli --bin cascade --features tui
+          tar -czf "out/cascade-$version-$TARGET.tar.gz" -C target/$TARGET/release cascade -C "$PWD" LICENSE.md
+          cross build --release --target "$TARGET" -p cascade-bridge --bin cascade-bridge
+          tar -czf "out/cascade-bridge-$version-$TARGET.tar.gz" -C target/$TARGET/release cascade-bridge -C "$PWD" LICENSE.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--ports-${{ matrix.target }}
+          path: Cascade/out/*
+
+  bsd:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [freebsd, netbsd, openbsd]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - if: matrix.system == 'freebsd'
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: pkg install -y rust
+          run: |
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-cli --bin cascade --features tui
+            tar -czf "out/cascade-$version-${{ matrix.system }}-x86_64.tar.gz" -C target/release cascade -C "$PWD" LICENSE.md
+            cargo build --release -p cascade-bridge --bin cascade-bridge
+            tar -czf "out/cascade-bridge-$version-${{ matrix.system }}-x86_64.tar.gz" -C target/release cascade-bridge -C "$PWD" LICENSE.md
+      - if: matrix.system == 'netbsd'
+        uses: vmactions/netbsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: /usr/sbin/pkg_add rust
+          run: |
+            export CARGO_PROFILE_RELEASE_LTO=off
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-cli --bin cascade --features tui
+            tar -czf "out/cascade-$version-${{ matrix.system }}-x86_64.tar.gz" -C target/release cascade -C "$PWD" LICENSE.md
+            cargo build --release -p cascade-bridge --bin cascade-bridge
+            tar -czf "out/cascade-bridge-$version-${{ matrix.system }}-x86_64.tar.gz" -C target/release cascade-bridge -C "$PWD" LICENSE.md
+      - if: matrix.system == 'openbsd'
+        uses: vmactions/openbsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: pkg_add rust
+          run: |
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-cli --bin cascade --features tui
+            tar -czf "out/cascade-$version-${{ matrix.system }}-x86_64.tar.gz" -C target/release cascade -C "$PWD" LICENSE.md
+            cargo build --release -p cascade-bridge --bin cascade-bridge
+            tar -czf "out/cascade-bridge-$version-${{ matrix.system }}-x86_64.tar.gz" -C target/release cascade-bridge -C "$PWD" LICENSE.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--bsd-${{ matrix.system }}
+          path: Cascade/out/*
+
+  arduino:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv6m-none-eabi, thumbv7em-none-eabihf, riscv32imc-unknown-none-elf
+      - name: Arduino library
+        run: |
+          mkdir -p out
+          sh ../Libs/crates/extras-arduino/package.sh "$PWD/pkg/ExtrasCascade"
+          (cd pkg && zip -r ../out/ExtrasCascade-arduino.zip ExtrasCascade)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--arduino
+          path: Cascade/out/*
+  se:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Cascade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libasound2-dev xdg-utils patchelf rpm file
+      - name: Packaging tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sudo curl -fsSL -o /usr/local/bin/appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"
+          sudo chmod +x /usr/local/bin/appimagetool
+      - name: Packaging tools (Windows)
+        if: runner.os == 'Windows'
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }} -p se --bin se
+      - name: Package
+        run: |
+          bash .github/release/package.sh se "${GITHUB_REF_NAME#v}" 6C840F29-AC4F-53B9-A4F5-E55C3B89490F target/${{ matrix.target }}/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--se-${{ matrix.target }}
+          path: Cascade/out/*
+  se-ports:
+    continue-on-error: true
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [armv7-unknown-linux-gnueabihf, riscv64gc-unknown-linux-gnu, i686-unknown-linux-gnu, x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, powerpc64le-unknown-linux-gnu, s390x-unknown-linux-gnu, powerpc64-unknown-linux-gnu, loongarch64-unknown-linux-gnu, arm-unknown-linux-gnueabihf, aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cross compiler
+        run: cargo install cross --locked
+      - name: Build
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p out
+          version="${GITHUB_REF_NAME#v}"
+          export CROSS_CONTAINER_OPTS="$(for f in "$GITHUB_WORKSPACE"/*/Cargo.toml; do [ "$f" = "$GITHUB_WORKSPACE/${GITHUB_REPOSITORY#*/}/Cargo.toml" ] || printf -- ' -v %s:%s:ro' "${f%/Cargo.toml}" "${f%/Cargo.toml}"; done)"
+          rustup target add "$TARGET" || true
+          cross build --release --target "$TARGET" -p se --bin se
+          for bin in se; do tar -czf "out/$bin-$version-$TARGET.tar.gz" -C target/$TARGET/release $bin -C "$PWD" LICENSE.md; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--se-ports-${{ matrix.target }}
+          path: Cascade/out/*
+  se-bsd:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [freebsd, netbsd, openbsd]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - if: matrix.system == 'freebsd'
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: pkg install -y rust
+          run: |
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p se --bin se
+            for bin in se; do tar -czf "out/$bin-$version-freebsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - if: matrix.system == 'netbsd'
+        uses: vmactions/netbsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: /usr/sbin/pkg_add rust
+          run: |
+            export CARGO_PROFILE_RELEASE_LTO=off
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p se --bin se
+            for bin in se; do tar -czf "out/$bin-$version-netbsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - if: matrix.system == 'openbsd'
+        uses: vmactions/openbsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: pkg_add rust
+          run: |
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p se --bin se
+            for bin in se; do tar -czf "out/$bin-$version-openbsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--se-bsd-${{ matrix.system }}
+          path: Cascade/out/*
+  mcps:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Cascade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libasound2-dev xdg-utils patchelf rpm file
+      - name: Packaging tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sudo curl -fsSL -o /usr/local/bin/appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"
+          sudo chmod +x /usr/local/bin/appimagetool
+      - name: Packaging tools (Windows)
+        if: runner.os == 'Windows'
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }} -p cascade-mcps --bins
+      - name: Package
+        run: |
+          bash .github/release/package.sh cascade-3d-mcp "${GITHUB_REF_NAME#v}" D655A96B-A561-5F1A-A065-88D2E232C947 target/${{ matrix.target }}/release
+          bash .github/release/package.sh cascade-media-mcp "${GITHUB_REF_NAME#v}" 93CDA016-CF3C-5AFF-8F83-9F0677E735F7 target/${{ matrix.target }}/release
+          bash .github/release/package.sh cascade-nrl-mcp "${GITHUB_REF_NAME#v}" 8DDF633F-314F-5CBC-8C13-39D083AB7CC0 target/${{ matrix.target }}/release
+          bash .github/release/package.sh cascade-studio-mcp "${GITHUB_REF_NAME#v}" 4A2C9053-162A-56CC-8F4D-50DD79398651 target/${{ matrix.target }}/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--mcps-${{ matrix.target }}
+          path: Cascade/out/*
+  mcps-ports:
+    continue-on-error: true
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [armv7-unknown-linux-gnueabihf, riscv64gc-unknown-linux-gnu, i686-unknown-linux-gnu, x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, powerpc64le-unknown-linux-gnu, s390x-unknown-linux-gnu, powerpc64-unknown-linux-gnu, loongarch64-unknown-linux-gnu, arm-unknown-linux-gnueabihf, aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cross compiler
+        run: cargo install cross --locked
+      - name: Build
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p out
+          version="${GITHUB_REF_NAME#v}"
+          export CROSS_CONTAINER_OPTS="$(for f in "$GITHUB_WORKSPACE"/*/Cargo.toml; do [ "$f" = "$GITHUB_WORKSPACE/${GITHUB_REPOSITORY#*/}/Cargo.toml" ] || printf -- ' -v %s:%s:ro' "${f%/Cargo.toml}" "${f%/Cargo.toml}"; done)"
+          rustup target add "$TARGET" || true
+          cross build --release --target "$TARGET" -p cascade-mcps --bins
+          for bin in cascade-3d-mcp cascade-media-mcp cascade-nrl-mcp cascade-studio-mcp; do tar -czf "out/$bin-$version-$TARGET.tar.gz" -C target/$TARGET/release $bin -C "$PWD" LICENSE.md; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--mcps-ports-${{ matrix.target }}
+          path: Cascade/out/*
+  mcps-bsd:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [freebsd, netbsd, openbsd]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - if: matrix.system == 'freebsd'
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: pkg install -y rust
+          run: |
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-mcps --bins
+            for bin in cascade-3d-mcp cascade-media-mcp cascade-nrl-mcp cascade-studio-mcp; do tar -czf "out/$bin-$version-freebsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - if: matrix.system == 'netbsd'
+        uses: vmactions/netbsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: /usr/sbin/pkg_add rust
+          run: |
+            export CARGO_PROFILE_RELEASE_LTO=off
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-mcps --bins
+            for bin in cascade-3d-mcp cascade-media-mcp cascade-nrl-mcp cascade-studio-mcp; do tar -czf "out/$bin-$version-netbsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - if: matrix.system == 'openbsd'
+        uses: vmactions/openbsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: pkg_add rust
+          run: |
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-mcps --bins
+            for bin in cascade-3d-mcp cascade-media-mcp cascade-nrl-mcp cascade-studio-mcp; do tar -czf "out/$bin-$version-openbsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--mcps-bsd-${{ matrix.system }}
+          path: Cascade/out/*
+  browser-proxy:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Cascade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libasound2-dev xdg-utils patchelf rpm file
+      - name: Packaging tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sudo curl -fsSL -o /usr/local/bin/appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"
+          sudo chmod +x /usr/local/bin/appimagetool
+      - name: Packaging tools (Windows)
+        if: runner.os == 'Windows'
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }} -p cascade-browser --bin cascade-browser-proxy
+      - name: Package
+        run: |
+          bash .github/release/package.sh cascade-browser-proxy "${GITHUB_REF_NAME#v}" A1549882-6869-5DC0-BD46-DBEB1E3D6B7B target/${{ matrix.target }}/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--browser-proxy-${{ matrix.target }}
+          path: Cascade/out/*
+  browser-proxy-ports:
+    continue-on-error: true
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [armv7-unknown-linux-gnueabihf, riscv64gc-unknown-linux-gnu, i686-unknown-linux-gnu, x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, powerpc64le-unknown-linux-gnu, s390x-unknown-linux-gnu, powerpc64-unknown-linux-gnu, loongarch64-unknown-linux-gnu, arm-unknown-linux-gnueabihf, aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cross compiler
+        run: cargo install cross --locked
+      - name: Build
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p out
+          version="${GITHUB_REF_NAME#v}"
+          export CROSS_CONTAINER_OPTS="$(for f in "$GITHUB_WORKSPACE"/*/Cargo.toml; do [ "$f" = "$GITHUB_WORKSPACE/${GITHUB_REPOSITORY#*/}/Cargo.toml" ] || printf -- ' -v %s:%s:ro' "${f%/Cargo.toml}" "${f%/Cargo.toml}"; done)"
+          rustup target add "$TARGET" || true
+          cross build --release --target "$TARGET" -p cascade-browser --bin cascade-browser-proxy
+          for bin in cascade-browser-proxy; do tar -czf "out/$bin-$version-$TARGET.tar.gz" -C target/$TARGET/release $bin -C "$PWD" LICENSE.md; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--browser-proxy-ports-${{ matrix.target }}
+          path: Cascade/out/*
+  browser-proxy-bsd:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [freebsd, netbsd, openbsd]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - if: matrix.system == 'freebsd'
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: pkg install -y rust
+          run: |
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-browser --bin cascade-browser-proxy
+            for bin in cascade-browser-proxy; do tar -czf "out/$bin-$version-freebsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - if: matrix.system == 'netbsd'
+        uses: vmactions/netbsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: /usr/sbin/pkg_add rust
+          run: |
+            export CARGO_PROFILE_RELEASE_LTO=off
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-browser --bin cascade-browser-proxy
+            for bin in cascade-browser-proxy; do tar -czf "out/$bin-$version-netbsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - if: matrix.system == 'openbsd'
+        uses: vmactions/openbsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: pkg_add rust
+          run: |
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-browser --bin cascade-browser-proxy
+            for bin in cascade-browser-proxy; do tar -czf "out/$bin-$version-openbsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--browser-proxy-bsd-${{ matrix.system }}
+          path: Cascade/out/*
+  native:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-11-arm, target: aarch64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Cascade
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libasound2-dev xdg-utils patchelf rpm file
+      - name: Packaging tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sudo curl -fsSL -o /usr/local/bin/appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$(uname -m).AppImage"
+          sudo chmod +x /usr/local/bin/appimagetool
+      - name: Packaging tools (Windows)
+        if: runner.os == 'Windows'
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }} -p cascade-native --features cascade-native/harness --bin cascade-native
+      - name: Package
+        run: |
+          GUI=1 bash .github/release/package.sh cascade-native "${GITHUB_REF_NAME#v}" 0DE310BD-DBB0-507D-84F3-9B79018D2CDE target/${{ matrix.target }}/release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--native-${{ matrix.target }}
+          path: Cascade/out/*
+  native-ports:
+    continue-on-error: true
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [armv7-unknown-linux-gnueabihf, riscv64gc-unknown-linux-gnu, i686-unknown-linux-gnu, x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, powerpc64le-unknown-linux-gnu, s390x-unknown-linux-gnu, powerpc64-unknown-linux-gnu, loongarch64-unknown-linux-gnu, arm-unknown-linux-gnueabihf, aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cross compiler
+        run: cargo install cross --locked
+      - name: Build
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p out
+          version="${GITHUB_REF_NAME#v}"
+          export CROSS_CONTAINER_OPTS="$(for f in "$GITHUB_WORKSPACE"/*/Cargo.toml; do [ "$f" = "$GITHUB_WORKSPACE/${GITHUB_REPOSITORY#*/}/Cargo.toml" ] || printf -- ' -v %s:%s:ro' "${f%/Cargo.toml}" "${f%/Cargo.toml}"; done)"
+          rustup target add "$TARGET" || true
+          cross build --release --target "$TARGET" -p cascade-native --features cascade-native/harness --bin cascade-native
+          for bin in cascade-native; do tar -czf "out/$bin-$version-$TARGET.tar.gz" -C target/$TARGET/release $bin -C "$PWD" LICENSE.md; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--native-ports-${{ matrix.target }}
+          path: Cascade/out/*
+  native-bsd:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [freebsd, netbsd, openbsd]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Cascade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/extras
+          path: Libs
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Git
+          path: Git
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Ide
+          path: Ide
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Cascade-Engine
+          path: Cascade-Engine
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/LwLaF
+          path: LwLaF
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Mediaplumber
+          path: Mediaplumber
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Minis
+          path: Minis
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Netwrd
+          path: Netwrd
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Nrl
+          path: Nrl
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Rustclad
+          path: Rustclad
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Scade
+          path: Scade
+      - uses: actions/checkout@v4
+        with:
+          repository: washedbucket/Studio
+          path: Studio
+      - if: matrix.system == 'freebsd'
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: pkg install -y rust
+          run: |
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-native --features cascade-native/harness --bin cascade-native
+            for bin in cascade-native; do tar -czf "out/$bin-$version-freebsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - if: matrix.system == 'netbsd'
+        uses: vmactions/netbsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: /usr/sbin/pkg_add rust
+          run: |
+            export CARGO_PROFILE_RELEASE_LTO=off
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-native --features cascade-native/harness --bin cascade-native
+            for bin in cascade-native; do tar -czf "out/$bin-$version-netbsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - if: matrix.system == 'openbsd'
+        uses: vmactions/openbsd-vm@v1
+        with:
+          usesh: true
+          envs: GITHUB_REF_NAME
+          prepare: pkg_add rust
+          run: |
+            cd Cascade
+            mkdir -p out
+            version="${GITHUB_REF_NAME#v}"
+            cargo build --release -p cascade-native --features cascade-native/harness --bin cascade-native
+            for bin in cascade-native; do tar -czf "out/$bin-$version-openbsd-x86_64.tar.gz" -C target/release $bin -C "$PWD" LICENSE.md; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release--native-bsd-${{ matrix.system }}
+          path: Cascade/out/*
+  release:
+    needs: [cascade, cascade-bridge, desktop, android, ios, extensions, images, ports, bsd, arduino, se, se-ports, se-bsd, mcps, mcps-ports, mcps-bsd, browser-proxy, browser-proxy-ports, browser-proxy-bsd, native, native-ports, native-bsd]
+    if: ${{ (!github.event.repository.private || github.event_name == 'workflow_dispatch') && (!cancelled()) }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "release--*"
+          path: out
+          merge-multiple: true
+      - run: cd out && sha256sum * > SHA256SUMS.txt
+        working-directory: .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*

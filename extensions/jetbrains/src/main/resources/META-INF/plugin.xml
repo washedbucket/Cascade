@@ -1,0 +1,13 @@
+<idea-plugin>
+  <id>com.washedbucket.cascade</id>
+  <name>Cascade</name>
+  <vendor>washedbucket</vendor>
+  <description><![CDATA[Ask Cascade about the selected code, with the models on this computer.]]></description>
+  <depends>com.intellij.modules.platform</depends>
+  <actions>
+    <action id="Cascade.Ask" class="com.washedbucket.cascade.AskAction" text="Ask Cascade" description="Ask Cascade about the selection">
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>

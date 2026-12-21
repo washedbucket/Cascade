@@ -1,0 +1,8 @@
+{
+  "build": {
+    "beforeBuildCommand": "npm run prepare:dist && node scripts/build-sidecars.mjs"
+  },
+  "bundle": {
+    "externalBin": ["binaries/cascade-studio", "binaries/cascade-ide"]
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Cascade",
+  "mainBinaryName": "cascade-desktop",
+  "version": "0.1.0",
+  "identifier": "dev.cascade.desktop",
+  "build": {
+    "beforeBuildCommand": "npm run prepare:dist",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Cascade",
+        "width": 1360,
+        "height": 800,
+        "minWidth": 420,
+        "minHeight": 700,
+        "resizable": true,
+        "decorations": false,
+        "shadow": true,
+        "fullscreen": false,
+        "devtools": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-attr 'unsafe-inline'; style-src-elem 'self' 'unsafe-inline'; img-src 'self' data: http://media.localhost media:; media-src http://media.localhost media: blob:; font-src 'self' data:; connect-src ipc: http://ipc.localhost; frame-src 'self' http://artifact.localhost artifact: http://document.localhost document:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico",
+      "icons/icon.icns"
+    ],
+    "resources": ["maps/*"],
+    "publisher": "Cascade",
+    "shortDescription": "Local AI studio: chat, compare, train and export models",
+    "category": "Productivity",
+    "windows": {
+      "digestAlgorithm": "sha256",
+      "allowDowngrades": true,
+      "webviewInstallMode": {
+        "type": "embedBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English",
+          "Turkish"
+        ],
+        "displayLanguageSelector": true,
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "compression": "lzma",
+        "startMenuFolder": "Cascade",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp",
+        "installerHooks": "installer/hooks.nsh",
+        "template": "installer/installer.nsi"
+      }
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "gguf"
+        ],
+        "name": "GGUF model",
+        "description": "Language model for Cascade",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "safetensors"
+        ],
+        "name": "Safetensors model",
+        "description": "Model weights for Cascade",
+        "role": "Viewer"
+      }
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      }
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "cascade"
+        ]
+      }
+    }
+  }
+}

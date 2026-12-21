@@ -1,0 +1,10 @@
+name: chat
+version: 1
+mode: chat
+description: Direct conversation with minimal tool overhead
+permission: read-only
+tools:
+  - filesystem.read
+instructions: >-
+  Answer directly. Preserve context. Use tools only when they materially improve the result.
+  Avoid filler, unnecessary repetition, and avoidable context growth. Separate known facts from inference.

@@ -1,0 +1,5 @@
+name: cascade-main
+permissions:
+  - core:default
+network:
+  managed_by: cascade_runtime

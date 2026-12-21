@@ -1,0 +1,9 @@
+{
+  "agent_servers": {
+    "Cascade": {
+      "command": "cascade-bridge",
+      "args": ["acp"],
+      "env": { "CASCADE_API_KEY": "your key from the app's API gateway screen" }
+    }
+  }
+}

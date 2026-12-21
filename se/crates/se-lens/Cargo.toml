@@ -1,0 +1,17 @@
+[package]
+name = "se-lens"
+description = "The host and lens part of se, split out so it builds on its own"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "BSD-3-Clause"
+
+[dependencies]
+anyhow.workspace = true
+futures-util.workspace = true
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+extras.workspace = true
+netwrd.workspace = true

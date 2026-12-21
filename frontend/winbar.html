@@ -1,0 +1,17 @@
+<!doctype html>
+<!--
+The title bar of a Cascade Browser window: a frameless window draws this page and the web page is a child webview below it, so the site cannot reach the window commands (only the `frame-*` capability has them). `winbar.js` asks `frame_fit` to size the child on every resize; `winctl.js` draws the buttons.
+-->
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cascade Browser</title>
+<link rel="stylesheet" href="winbar.css">
+</head>
+<body>
+<header data-window-bar><span data-tauri-drag-region>Cascade Browser</span></header>
+<script src="winctl.js"></script>
+<script src="winbar.js"></script>
+</body>
+</html>

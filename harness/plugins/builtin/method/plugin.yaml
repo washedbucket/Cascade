@@ -1,0 +1,40 @@
+name: method
+version: 1
+description: Cascade's working methods as commands for shaping ideas, planning, test-first work, root-cause debugging, verification and review
+prompts:
+  - name: brainstorm
+    description: Shape a rough idea into an approved design before any code
+    argument: idea
+    template: |
+      Help me shape this idea before anything is built: {args}
+      Restate the goal in one sentence. Ask me the few questions whose answers change the design, one at a time, with choices where possible. Then give two or three distinct approaches with honest trade-offs, recommend one, cut what the first useful version does not need, and finish with a short design I can approve: scope, parts, data, edge cases and what is left out. Do not write code yet.
+  - name: blueprint
+    description: Turn an approved design into small, verifiable steps
+    argument: goal or design
+    template: |
+      Write an implementation plan for: {args}
+      Read the relevant code first. Break the work into steps small enough to finish and check one at a time. For each step name the files it touches, what changes, and the exact command or test that proves it works. Order the steps so the project builds after each one. Put the plan in the task list and do not start until I approve it.
+  - name: execute
+    description: Carry out the current plan step by step with a check after each
+    argument: plan or scope
+    template: |
+      Carry out the plan: {args}
+      Work through the task list in order. After each step run its check and read the output before moving on; mark the step done only then. Keep changes minimal and in the project's existing style. If a step shows the plan is wrong, stop and tell me what changed instead of improvising. Finish with what was done, the evidence for each step, and anything left unverified.
+  - name: tdd
+    description: Build a behaviour test first
+    argument: behaviour
+    template: |
+      Add this behaviour test first: {args}
+      Write a test that describes it and run it to see it fail for the right reason. Write the least code that makes it pass and run it again. Clean up with the test still passing. Never weaken or delete a test to make it pass. Show the failing and the passing runs.
+  - name: root-cause
+    description: Debug by finding the cause before changing code
+    argument: symptom
+    template: |
+      Find the root cause of: {args}
+      Reproduce it and record the exact input, command and output. Check what changed recently and compare with a working case. Trace the bad value back to where it first goes wrong, testing one hypothesis at a time with the smallest experiment. Only then fix the cause, with a check that fails before and passes after. If three fixes fail, stop and question the approach.
+  - name: verify
+    description: Prove the current work is done before calling it done
+    argument: claim
+    template: |
+      Verify this before we call it done: {args}
+      Decide which commands prove it (build, tests, lint, running the feature), run them now and read the full output. Report each claim with its evidence. List anything you could not verify and why.

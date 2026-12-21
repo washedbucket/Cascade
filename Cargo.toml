@@ -1,0 +1,78 @@
+[workspace]
+resolver = "2"
+members = [
+    "browser",
+    "extensions/bridge",
+    "frontend/native",
+    "frontend/src-tauri",
+    "harness",
+    "harness/crates/cascade-train",
+    "mcps",
+    "mcps/apps",
+    "se",
+    "se/crates/se-answers",
+    "se/crates/se-cache",
+    "se/crates/se-lens",
+    "se/crates/se-maps",
+        "web",
+]
+default-members = [
+    "browser",
+    "extensions/bridge",
+    "harness",
+    "harness/crates/cascade-train",
+    "mcps",
+    "se",
+    "se/crates/se-answers",
+    "se/crates/se-cache",
+    "se/crates/se-lens",
+    "se/crates/se-maps",
+    ]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+repository = "https://github.com/washedbucket/Cascade"
+
+[workspace.dependencies]
+anyhow = { package = "anyfault", path = "../Libs/crates/anyfault", version = "0.1.0" }
+chrono = { package = "timekeep", path = "../Libs/crates/timekeep", features = ["serde"] }
+clap = { package = "argwise", path = "../Libs/crates/argwise", features = ["derive"] }
+futures-util = { package = "awsync-futures", path = "../Libs/crates/awsync-futures", default-features = false, features = ["std"] }
+serde = { package = "marshl", path = "../Libs/crates/marshl", features = ["derive"] }
+serde_json = { package = "marshl-json", path = "../Libs/crates/marshl-json" }
+tokio = { package = "awsync", path = "../Libs/crates/awsync" }
+url = { package = "waylink", path = "../Libs/crates/waylink" }
+rayon = { package = "crewpar", path = "../Libs/crates/crewpar", version = "0.1.0" }
+image = { package = "rasterkit", path = "../Libs/crates/rasterkit", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff", "ico"] }
+extras = { path = "../Libs/crates/extras", version = "0.1.0" }
+netwrd = { path = "../Netwrd/net", version = "0.1.0" }
+git-lib = { package = "git", path = "../Git", version = "0.1.0" }
+minis = { path = "../Minis/minis", version = "0.1.0" }
+cascade-reach = { path = "../Cascade-Engine/reach", version = "0.1.0" }
+cascade-adapter = { path = "../Cascade-Engine/train", version = "0.1.0" }
+inference-engine = { path = "../Cascade-Engine/engine", version = "0.1.0", default-features = false }
+rust-media-framework = { path = "../Mediaplumber/media-framework", version = "0.1.0" }
+se = { path = "se", version = "0.1.0" }
+cascade-browser = { path = "browser", version = "0.1.0" }
+cascade-notes = { path = "../Studio/crates/notes", version = "0.1.0" }
+cascade-cli = { path = "harness", version = "1.7.0", default-features = false }
+
+[profile.release]
+# No debug info, debug assertions or overflow checks: the release defaults.
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+
+[profile.release-fast]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

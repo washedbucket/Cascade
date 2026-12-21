@@ -1,0 +1,5 @@
+/* Colors and layout of the browser window title bar. */
+
+html, body { margin: 0; background: #000; color: #cfcfcf; font: 12.5px system-ui, sans-serif; --line: #2a2a2a; --text: #fff; --text-2: #cfcfcf; --hover: #1f1f1f; }
+header { display: flex; align-items: center; height: 36px; border-bottom: 1px solid var(--line); }
+header > span { flex: 1; align-self: stretch; display: flex; align-items: center; padding-left: 12px; }

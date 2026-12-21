@@ -1,0 +1,30 @@
+[package]
+name = "cascade-mcps"
+description = "Model Context Protocol servers for the parts of Cascade an agent can use without the apps"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "BSD-3-Clause"
+
+[[bin]]
+name = "cascade-media-mcp"
+path = "src/bin/media.rs"
+
+[[bin]]
+name = "cascade-studio-mcp"
+path = "src/bin/studio.rs"
+
+[[bin]]
+name = "cascade-nrl-mcp"
+path = "src/bin/nrl.rs"
+
+[[bin]]
+name = "cascade-3d-mcp"
+path = "src/bin/editor3d.rs"
+
+[dependencies]
+cascade-mcp-apps = { path = "apps" }
+serde_json.workspace = true
+extras.workspace = true
+session = { path = "../../Studio/crates/session" }

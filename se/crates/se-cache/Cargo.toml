@@ -1,0 +1,12 @@
+[package]
+name = "se-cache"
+description = "The cache part of se, split out so it builds on its own"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "BSD-3-Clause"
+
+[dependencies]
+anyhow.workspace = true
+extras.workspace = true

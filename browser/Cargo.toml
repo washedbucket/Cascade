@@ -1,0 +1,29 @@
+[package]
+name = "cascade-browser"
+description = "The Cascade browser's address checks, ad and tracker blocking and local filtering proxy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "BSD-3-Clause"
+
+[lib]
+name = "cascade_browser"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cascade-browser-proxy"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+clap = { workspace = true, features = ["env"] }
+futures-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+url.workspace = true
+extras.workspace = true
+netwrd.workspace = true
+se.workspace = true

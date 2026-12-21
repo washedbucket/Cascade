@@ -1,0 +1,7 @@
+[
+  {
+    "id": 1,
+    "action": { "type": "redirect", "redirect": { "extensionPath": "/app/index.html" } },
+    "condition": { "regexFilter": "^https?://cascade/", "resourceTypes": ["main_frame"] }
+  }
+]

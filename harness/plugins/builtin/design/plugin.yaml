@@ -1,0 +1,37 @@
+name: design
+version: 1
+description: Cascade's design commands for tokens, critique, polish, responsive checks and accessibility
+prompts:
+  - name: design-system
+    description: Set up or extend design tokens and core components for this project
+    argument: direction
+    template: |
+      Set up the design foundation for this project. First look for existing tokens, theme files, CSS variables, a component library or a style guide and extend them if they exist.
+      Define tokens as color roles (background, surface, surface-raised, text, text-muted, border, accent, accent-text, success, warning, danger, focus) for light and dark, a 5-7 step type scale with line heights, a 4 px based spacing scale, radius, border, shadow and motion values.
+      Then build the core components once, each with its variants and states: button, input, select, checkbox, card, dialog, toast, tabs. Show them on one reference page.
+      Direction from the user: {args}
+  - name: critique
+    description: Review a screen or component like a design lead and list concrete fixes
+    argument: screen or file
+    template: |
+      Critique the design of: {args}
+      Read the code and, if you can view it, look at it at phone, tablet and desktop widths. Judge in this order: does the primary action stand out, is the hierarchy readable at a squint, are spacing and alignment on the scale, are tokens used instead of stray values, are all states designed, is the copy specific, does it pass contrast, focus and keyboard checks.
+      Give the three changes with the biggest effect first, each with the exact file and the change. Then smaller notes. Do not edit anything unless asked.
+  - name: polish
+    description: Take a working screen from fine to finished
+    argument: screen or file
+    template: |
+      Polish: {args}
+      Keep the structure and behaviour. Tighten spacing to the scale, fix alignment, strengthen hierarchy, replace stray colors and sizes with tokens, add missing hover, focus-visible, active, disabled and loading states, write real copy and empty states, add short purposeful motion that respects reduced motion. Then look at the result and fix the weakest remaining part. List what changed.
+  - name: responsive
+    description: Make a screen work from 360 px phones to wide desktops
+    argument: screen or file
+    template: |
+      Make this responsive: {args}
+      Check 360, 768, 1280 and 1600 px widths. Nothing may scroll sideways, touch targets are at least 44 px, text stays 60-75 characters wide on large screens, navigation collapses sensibly, tables and wide content get a deliberate small-screen form. Prefer fluid layouts and container-aware components over many breakpoints. List what changed at each width.
+  - name: a11y
+    description: Audit and fix accessibility for a screen or component
+    argument: screen or file
+    template: |
+      Audit and fix accessibility for: {args}
+      Check semantic elements and headings, labels and descriptions on every control, focus order and visible focus, keyboard use including escape and arrow keys where expected, contrast of text and controls, color never being the only signal, reduced motion, alt text, live regions for async updates and error messages tied to their fields. Fix what you find and list anything that needs a decision from the user.

@@ -1,0 +1,4 @@
+body { width: 360px; margin: 0; padding: 12px; font: 13px/1.5 Cascade Sans, system-ui, sans-serif; color-scheme: light dark; }
+form { display: grid; gap: 8px; }
+input, textarea, button { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid GrayText; }
+pre { white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }

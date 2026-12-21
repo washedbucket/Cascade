@@ -1,0 +1,40 @@
+name: office
+version: 1
+description: Cascade's document commands for reports, spreadsheets, slide decks, memos and PDFs
+prompts:
+  - name: report
+    description: Write a structured report as a document artifact
+    argument: topic and sources
+    template: |
+      Write a report on: {args}
+      Put it in a markdown artifact with a title, a five-line executive summary, sections with clear headings, tables where they compare things, sourced facts, and a closing section with recommendations. Use headings that could stand alone in a table of contents.
+  - name: spreadsheet
+    description: Build a spreadsheet as a table artifact with formulas explained
+    argument: what to track or calculate
+    template: |
+      Build a spreadsheet for: {args}
+      Produce a csv artifact with clear column names and example rows, and below it explain every calculated column as a spreadsheet formula (for example =B2*C2) so it can be pasted into Excel, Numbers or Sheets. Keep units in the column names.
+  - name: slides
+    description: Make a presentation as a self-contained slide deck
+    argument: topic, audience and length
+    template: |
+      Make a slide deck for: {args}
+      Write the storyline first (one sentence per slide), then build it as one html artifact: 16:9 slides, arrow keys and click to move, a slide counter, one idea per slide with a headline that states the point, large type, and speaker notes toggled with N. No external assets; draw charts with inline SVG.
+  - name: memo
+    description: Write a one-page memo that leads to a decision
+    argument: subject
+    template: |
+      Write a one-page memo on: {args}
+      Open with the recommendation, then the context, options considered, reasoning, risks and the specific decision or approval needed, by when. Plain words, no jargon, under 400 words.
+  - name: pdf-summary
+    description: Summarise a PDF and point to the pages that matter
+    argument: PDF path in the workspace
+    template: |
+      Summarise the PDF: {args}
+      Read it with the document tools, then give a summary scaled to its length, the key facts, numbers and definitions, and anything surprising. After each important point add a pdf block pointing to the page it comes from so I can open it beside the chat.
+  - name: pdf-extract
+    description: Pull tables, figures or fields out of a PDF
+    argument: PDF path and what to extract
+    template: |
+      Extract from the PDF: {args}
+      Find every matching table, figure caption or field, put tabular data into csv artifacts with the page number in a column, and list anything you could not read reliably, with a pdf block to that page.

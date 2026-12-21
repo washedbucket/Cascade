@@ -1,0 +1,18 @@
+[package]
+name = "cascade-web"
+description = "Cascade in the browser: the inference engine as WebAssembly, with a page that keeps models and chats on the device"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "BSD-3-Clause"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+inference-engine.workspace = true

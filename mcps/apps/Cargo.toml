@@ -1,0 +1,30 @@
+[package]
+name = "cascade-mcp-apps"
+description = "The tools of Cascade's drawing and 3D editor MCP servers, usable natively and as WebAssembly modules"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "BSD-3-Clause"
+
+[lib]
+name = "cascade_mcp_apps"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[features]
+default = ["draw", "scene", "studio", "media"]
+draw = ["dep:nrl"]
+scene = ["dep:nrl", "dep:modeling", "dep:session"]
+studio = ["dep:session", "dep:cascade-notes", "dep:office", "dep:whiteboard"]
+media = ["dep:rust-media-framework"]
+
+[dependencies]
+serde_json.workspace = true
+nrl = { path = "../../../Nrl", optional = true }
+modeling = { path = "../../../Studio/modeling", optional = true }
+session = { path = "../../../Studio/crates/session", optional = true }
+cascade-notes = { workspace = true, optional = true }
+rust-media-framework = { workspace = true, optional = true }
+office = { package = "cascade-studio-office", path = "../../../Studio/crates/office", optional = true }
+whiteboard = { package = "cascade-studio-whiteboard", path = "../../../Studio/crates/whiteboard", optional = true }

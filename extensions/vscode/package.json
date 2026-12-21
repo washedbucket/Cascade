@@ -1,0 +1,22 @@
+{
+  "name": "cascade",
+  "displayName": "Cascade",
+  "description": "Ask Cascade about the selected code, with the models on this computer.",
+  "version": "0.2.0",
+  "publisher": "washedbucket",
+  "license": "BSD-3-Clause",
+  "repository": { "type": "git", "url": "https://github.com/washedbucket/Cascade" },
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [{ "command": "cascade.open", "title": "Cascade: Open" }, { "command": "cascade.ask", "title": "Cascade: Ask" }],
+    "menus": { "editor/context": [{ "command": "cascade.ask", "group": "1_modification" }] },
+    "configuration": {
+      "title": "Cascade",
+      "properties": {
+        "cascade.port": { "type": "number", "default": 8686, "description": "Port of the Cascade API on this computer." },
+        "cascade.model": { "type": "string", "default": "default", "description": "Model to ask." }
+      }
+    }
+  }
+}
